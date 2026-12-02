@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import signal
+import stat
 from typing import Callable
 
 from .. import APP_ID
@@ -41,8 +42,17 @@ def acquire(runtime_dir: str, is_ours: Callable[[int], bool] = is_our_app) -> bo
             return False
         except OSError:
             pass  # it died in between: take over
-    os.makedirs(runtime_dir, exist_ok=True)
-    with open(path, "w") as f:
+    # The folder may be the /tmp fallback: it must be ours and private, and the file is never followed
+    # through a link, or another user could make us overwrite one of our files. If not, run without the pid file.
+    try:
+        os.makedirs(runtime_dir, mode=0o700, exist_ok=True)
+        st = os.lstat(runtime_dir)
+        if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+            return True
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    except OSError:
+        return True
+    with os.fdopen(fd, "w") as f:
         f.write(str(os.getpid()))
     return True
 

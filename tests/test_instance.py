@@ -30,3 +30,17 @@ def test_only_our_own_command_line_counts(tmp_path):
         assert not instance.is_our_app(os.getpid())
     finally:
         ours.kill(); shell.kill(); ours.wait(); shell.wait()
+
+
+def test_pid_file_never_follows_a_link_nor_lives_in_a_shared_folder(tmp_path):
+    victim = tmp_path / "victim"
+    victim.write_text("keep")
+    private = tmp_path / "private"
+    private.mkdir(mode=0o700)
+    (private / "jumpback.pid").symlink_to(victim)
+    assert instance.acquire(str(private), is_ours=lambda pid: False) is True
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    shared.chmod(0o777)
+    assert instance.acquire(str(shared), is_ours=lambda pid: False) is True
+    assert victim.read_text() == "keep" and not (shared / "jumpback.pid").exists()

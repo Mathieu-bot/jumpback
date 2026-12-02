@@ -4,23 +4,25 @@ Un seul processus, deux couches : **un cœur pur** qui calcule et **une coque** 
 
 ```
 ┌──────────────── fenêtre (pywebview + WebKitGTK) ────────────────┐
-│  ui/  HTML · CSS · JS, sans framework, polices incluses          │
-│       construit le DOM avec createElement/textContent (R3)       │
+│  ui/  HTML · CSS · JS, sans framework, polices du système        │
+│   index.html  la page et sa CSP     i18n.js  textes EN / FR      │
+│   render.js   conversation → DOM, createElement/textContent (R3) │
+│   app.js      liste, arbre, clavier, dialogues, suivi en direct  │
 └───────────────▲──────────────────────────────┬──────────────────┘
                 │ données (JSON)               │ appels du pont natif, sans HTTP (R2)
 ┌───────────────┴──────────────────────────────▼──────────────────┐
 │  shell/ : la coque, seul endroit qui touche la machine           │
-│   bridge.py      API exposée à l'interface : identifiants seulement │
+│   bridge.py      API de l'interface, identifiants seulement ;    │
+│                  relit les sessions ouvertes toutes les 2 s (C16) │
 │   files.py       découverte des configs, lecture "rb" (R1, C1)   │
 │   index.py       cache SQLite FTS5 dans $XDG_CACHE_HOME (C8, C9) │
 │   processes.py   registre sessions/*.json + /proc (R5)           │
 │   terminals.py   applications .desktop (C4)                      │
 │   launcher.py    seul appel à subprocess (R4)                    │
 │   focus.py       une stratégie par environnement (C5)            │
-│   settings.py    préférences dans $XDG_CONFIG_HOME               │
-│   userdata.py    favoris et notes dans $XDG_DATA_HOME (A18)      │
+│   store.py       préférences ($XDG_CONFIG_HOME), favoris et notes │
+│                  ($XDG_DATA_HOME, A18), exports : écriture atomique │
 │   instance.py    instance unique : fichier pid + SIGUSR2 (A19)   │
-│   live.py        relecture des sessions ouvertes (C16)           │
 └───────────────┬─────────────────────────────────────────────────┘
                 │ valeurs figées
 ┌───────────────▼─────────────────────────────────────────────────┐
@@ -34,6 +36,7 @@ Un seul processus, deux couches : **un cœur pur** qui calcule et **une coque** 
 │   tree.py      sessions → arbre de projets (C2, C3, R6)          │
 │   resume.py    → Lancement(argv) ou Refus(raison) (R4, R5)       │
 │   terminal_syntax.py  table des syntaxes de lancement (C4)       │
+│   nodes.py     nœuds d'affichage et leur liste blanche (R3)      │
 │   markdown.py  Markdown → arbre de nœuds sur liste blanche (R3)  │
 │   export.py    session → HTML autonome / Markdown (C10)          │
 └─────────────────────────────────────────────────────────────────┘

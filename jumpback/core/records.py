@@ -21,6 +21,8 @@ class Record:
 @dataclass(frozen=True, slots=True)
 class Ignored:
     type: str
+    uuid: str | None = None    # ignored lines can still sit in the parent chain (A16)
+    parent: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,5 +41,6 @@ def parse_line(raw: bytes) -> Line:
     if not isinstance(obj, dict) or not isinstance(obj.get("type"), str):
         return Unreadable("no type")
     if obj["type"] not in USED_TYPES:
-        return Ignored(obj["type"])
+        uuid, parent = obj.get("uuid"), obj.get("parentUuid") or obj.get("logicalParentUuid")
+        return Ignored(obj["type"], uuid if isinstance(uuid, str) else None, parent if isinstance(parent, str) else None)
     return Record(obj["type"], obj)

@@ -5,7 +5,7 @@
 Tapez quelques mots, lisez la conversation, appuyez sur `Entrée` : vous êtes de retour dans la session,
 dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serveur.
 
-> Statut : **spécification**. Le code commence quand la spécification est validée.
+> Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
 > Les remarques sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <!-- GIF de démonstration ici : taper, lire, Entrée, le terminal s'ouvre sur la session -->
@@ -22,6 +22,36 @@ Chercher une ancienne session dans le terminal décourage de la chercher. Cette 
 Plusieurs comptes (`CLAUDE_CONFIG_DIR`) ? Ils sont tous dans le même arbre. Un seul compte ? Vous n'en entendrez pas parler.
 
 *Projet indépendant, ni affilié à Anthropic ni approuvé par Anthropic.*
+
+## Installer
+
+Il faut Python 3.11 ou plus récent et WebKitGTK. Sur Debian ou Ubuntu :
+
+```sh
+sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+sudo apt install wmctrl          # facultatif : aller sur une session déjà ouverte, sous X11
+```
+
+Puis, depuis le dossier du projet :
+
+```sh
+python3 -m venv --system-site-packages .venv   # --system-site-packages : pour voir GTK et WebKit du système
+.venv/bin/pip install .
+.venv/bin/jumpback
+```
+
+Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que sa fenêtre est fermée.
+
+## Au clavier
+
+| Touche | Effet |
+|---|---|
+| taper | chercher dans tout l'historique |
+| `↑` `↓` | choisir une session : elle s'affiche à droite |
+| `Entrée` | revenir dans la session (ou y aller si elle est déjà ouverte) |
+| `Ctrl+K` | retour à la recherche |
+| `Ctrl+F` | chercher dans la session affichée |
+| `Échap` | vider la recherche |
 
 ## Ce qui est garanti
 
@@ -40,17 +70,18 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et 
 |---|---|---|---|
 | GNOME | ❓ | ❓ | ❓ |
 | KDE Plasma | ❓ | ❓ | ❓ |
-| XFCE | ❓ | — | ❓ |
+| XFCE | ✅ | — | ✅ (`wmctrl`) |
 | sway / Hyprland | — | ❓ | ❓ |
 
 | Terminal | Reprise | Aller sur l'onglet exact |
 |---|---|---|
-| kitty | ❓ | ❓ (`allow_remote_control`) |
+| kitty | ✅ | ❓ (`allow_remote_control`) |
 | GNOME Terminal / Ptyxis | ❓ | — |
 | Konsole | ❓ | — |
-| Tilix | ❓ | — |
+| Tilix | ✅ | — |
 | WezTerm | ❓ | ❓ |
 | Alacritty / foot | ❓ | — |
+| XTerm | ✅ | — |
 
 ✅ testé · ❌ ne marche pas · ❓ pas encore testé. Testé sur votre machine ? Une PR suffit.
 
@@ -60,6 +91,7 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et 
 |---|---|
 | comprendre ce que fait l'application et pourquoi | [docs/spec.md](docs/spec.md) |
 | comprendre le code | [docs/architecture.md](docs/architecture.md), [docs/decisions/](docs/decisions/) |
+| connaître les mesures (mémoire, vitesse) | [docs/mesures.md](docs/mesures.md) |
 | réparer après une mise à jour de Claude Code | [docs/claude-code-format.md](docs/claude-code-format.md) |
 | signaler une faille | [SECURITY.md](SECURITY.md) |
 | contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) |

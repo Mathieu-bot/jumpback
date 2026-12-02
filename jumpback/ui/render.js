@@ -1,0 +1,250 @@
+"use strict";
+// Builds the conversation DOM from data. Never parses HTML (spec R3): createElement and text only.
+
+const SAFE_TAGS = {
+  p: [], h1: [], h2: [], h3: [], h4: [], h5: [], h6: [], ul: [], li: [], blockquote: [], code: [], em: [],
+  strong: [], del: [], hr: [], br: [], table: [], thead: [], tbody: [], tr: [],
+  ol: ["start"], th: ["align"], td: ["align"], pre: ["data-lang"], a: ["href"], span: ["class"],
+};
+const SAFE_HREF = /^(https?:\/\/|mailto:)/i;
+const SAFE_CLASS = /^tok-[a-z]$/;
+const SAFE_IMAGE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
+
+function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined && text !== null) e.textContent = text;
+  return e;
+}
+
+function textOf(node) {
+  return typeof node === "string" ? node : (node[2] || []).map(textOf).join("");
+}
+
+// Second line of defence: the core already whitelists, the UI checks again.
+function buildNode(node) {
+  if (typeof node === "string") return document.createTextNode(node);
+  if (!Array.isArray(node) || !SAFE_TAGS.hasOwnProperty(node[0])) return document.createTextNode(textOf(node));
+  const [tag, attrs, children] = node;
+  const e = document.createElement(tag);
+  for (const name of SAFE_TAGS[tag]) {
+    const value = attrs && attrs[name];
+    if (typeof value !== "string") continue;
+    if (name === "href" && !SAFE_HREF.test(value)) continue;
+    if (name === "class" && !SAFE_CLASS.test(value)) continue;
+    e.setAttribute(name, value);
+  }
+  for (const c of children || []) e.appendChild(buildNode(c));
+  return e;
+}
+
+function buildNodes(list) {
+  const f = document.createDocumentFragment();
+  for (const n of list || []) f.appendChild(buildNode(n));
+  return f;
+}
+
+function setImage(slot, url) {
+  if (typeof url !== "string" || !SAFE_IMAGE.test(url)) return;
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = url;
+  slot.replaceChildren(img);
+}
+
+// ---------- time ----------
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleString(LANG, { dateStyle: "medium", timeStyle: "short" });
+}
+
+function relTime(iso) {
+  if (!iso) return "";
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  if (isNaN(d)) return "";
+  if (s < 60) return t("time.justNow");
+  const rtf = new Intl.RelativeTimeFormat(LANG, { numeric: "auto" });
+  for (const [unit, sec] of [["minute", 60], ["hour", 3600], ["day", 86400], ["week", 604800]]) {
+    const next = { minute: 3600, hour: 86400, day: 604800, week: 2629800 }[unit];
+    if (s < next) return rtf.format(-Math.floor(s / sec), unit);
+  }
+  return d.toLocaleDateString(LANG, { day: "numeric", month: "short", year: "numeric" });
+}
+
+// ---------- conversation ----------
+
+const IMAGE_OBSERVER = new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    IMAGE_OBSERVER.unobserve(e.target);
+    e.target._load();
+  }
+}, { root: document.getElementById("reader"), rootMargin: "400px" });
+
+function imageSlot(ctx, ref, auto) {
+  const slot = el("div", "image-slot");
+  const button = el("button", "linkish", t("image.show"));
+  button.type = "button";
+  slot._load = async () => setImage(slot, await ctx.api.image(ctx.key, ctx.agent, ref));
+  button.addEventListener("click", () => slot._load());
+  slot.appendChild(button);
+  if (auto) IMAGE_OBSERVER.observe(slot);
+  return slot;
+}
+
+async function toolBody(block, ctx, ref) {
+  const body = el("div", "tool-body");
+  const detail = await ctx.api.tool(ctx.key, ctx.agent, ref);
+  if (!detail) return body;
+  body.appendChild(el("h4", "", t("tool.input")));
+  const input = el("pre");
+  input.appendChild(buildNodes(detail.input));
+  body.appendChild(input);
+  if (!block.has_result) {
+    body.appendChild(el("h4", "", t("tool.noResult")));
+    return body;
+  }
+  body.appendChild(el("h4", "", block.error ? t("tool.error") : t("tool.result")));
+  const out = el("pre", typeof detail.result === "string" ? "result-text" : "");
+  if (typeof detail.result === "string") out.textContent = detail.result; else out.appendChild(buildNodes(detail.result));
+  body.appendChild(out);
+  if (detail.truncated) {
+    const more = el("button", "linkish", t("tool.more"));
+    more.type = "button";
+    more.addEventListener("click", async () => {
+      const full = await ctx.api.full_result(ctx.key, ctx.agent, ref);
+      if (typeof full === "string") { out.className = "result-text"; out.textContent = full; more.remove(); }
+    });
+    body.appendChild(more);
+  }
+  block.images.forEach((imgRef) => body.appendChild(imageSlot(ctx, imgRef, false)));
+  return body;
+}
+
+function renderTool(block, ctx, ref) {
+  const wrap = document.createDocumentFragment();
+  const d = el("details", "tool");
+  if (block.error) d.classList.add("error");
+  if (block.agent) d.classList.add("agent");
+  if (block.name === "SendMessage") d.classList.add("message");
+  const s = el("summary");
+  s.appendChild(el("span", "name", block.name || "?"));
+  s.appendChild(el("span", "sum", block.summary));
+  d.appendChild(s);
+  d.addEventListener("toggle", async () => { if (d.open && !d._filled) { d._filled = true; d.appendChild(await toolBody(block, ctx, ref)); } });
+  wrap.appendChild(d);
+  if (block.agent) wrap.appendChild(agentToggle(block.agent, ctx));
+  return wrap;
+}
+
+function agentToggle(agentId, ctx) {
+  const box = el("div");
+  const button = el("button", "linkish", t("agent.open"));
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  let thread = null;
+  button.addEventListener("click", async () => {
+    if (thread) {
+      const open = thread.hidden;
+      thread.hidden = !open;
+      button.textContent = t(open ? "agent.hide" : "agent.open");
+      button.setAttribute("aria-expanded", String(open));
+      return;
+    }
+    const data = await ctx.api.session(ctx.key, agentId);
+    if (!data) return;
+    thread = el("div", "agent-thread");
+    const inner = el("div", "conversation-inner");
+    thread.appendChild(inner);
+    box.appendChild(thread);
+    renderItems(inner, data.items, { ...ctx, agent: agentId });
+    button.textContent = t("agent.hide");
+    button.setAttribute("aria-expanded", "true");
+  });
+  box.appendChild(button);
+  return box;
+}
+
+function renderMessage(item, ctx, index, prev) {
+  const m = el("article", "msg " + item.role);
+  m.dataset.uuid = item.uuid;
+  if (item.abandoned) { m.classList.add("abandoned"); }
+  // Same speaker as just before: one header for the run, the time stays on hover.
+  const cont = prev && prev.type === "message" && prev.role === item.role && prev.abandoned === item.abandoned;
+  if (cont) m.classList.add("cont");
+  if (cont && item.time) m.title = fmtDate(item.time);
+  const who = el("div", "who");
+  who.appendChild(el("span", "", t("role." + item.role)));
+  if (item.time) {
+    const time = el("time", "", fmtDate(item.time));
+    time.dateTime = item.time;
+    who.appendChild(time);
+  }
+  if (item.abandoned) who.appendChild(el("span", "flag", t("msg.abandoned")));
+  if (!cont) m.appendChild(who);
+  const body = el("div", "body");
+  item.blocks.forEach((b, i) => {
+    const ref = index + "." + i;
+    if (b.type === "text") {
+      body.appendChild(buildNodes(b.nodes));
+    } else if (b.type === "image") {
+      body.appendChild(imageSlot(ctx, ref, true));
+    } else if (b.type === "thinking") {
+      const d = el("details", "thinking");
+      d.appendChild(el("summary", "", t("msg.thinking")));
+      d.addEventListener("toggle", () => { if (d.open && !d._filled) { d._filled = true; d.appendChild(el("div", "body", b.text)); } });
+      body.appendChild(d);
+    } else if (b.type === "tool") {
+      body.appendChild(renderTool(b, ctx, ref));
+    }
+  });
+  m.appendChild(body);
+  return m;
+}
+
+function renderItem(item, ctx, index, prev) {
+  if (item.type === "message") return renderMessage(item, ctx, index, prev);
+  if (item.type === "compaction") return el("p", "sep", "— " + t("msg.compaction") + " —");
+  if (item.type === "notice") return el("pre", "notice", item.text);
+  return document.createComment("");
+}
+
+// Renders in pages, the next one when the reader scrolls near the end: a long session stays light (spec 8).
+const PAGE = 150;
+const MORE = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) e.target._more();
+}, { root: document.getElementById("reader"), rootMargin: "1500px" });
+
+// at: index to show first (a search hit); the session then starts a little before it.
+function renderItems(container, items, ctx, at = -1) {
+  if (container._sentinel) MORE.unobserve(container._sentinel);
+  container.replaceChildren();
+  let start = at > PAGE ? at - 30 : 0, i = start;
+  const sentinel = (container._sentinel = el("div"));
+  const earlier = el("button", "linkish earlier", t("msg.earlier"));
+  earlier.type = "button";
+  const add = (end) => {
+    const f = document.createDocumentFragment();
+    for (; i < Math.min(items.length, end); i++) f.appendChild(renderItem(items[i], ctx, i, i > start ? items[i - 1] : null));
+    sentinel.before(f);
+    if (i >= items.length) { MORE.unobserve(sentinel); sentinel.remove(); }
+  };
+  const addEarlier = (from) => {
+    const f = document.createDocumentFragment();
+    for (let j = from; j < start; j++) f.appendChild(renderItem(items[j], ctx, j, j > from ? items[j - 1] : null));
+    const reader = document.getElementById("reader"), height = reader.scrollHeight;
+    earlier.after(f);
+    reader.scrollTop += reader.scrollHeight - height;   // keep what the user was reading in place
+    start = from;
+    if (!start) earlier.remove();
+  };
+  earlier.addEventListener("click", () => addEarlier(Math.max(0, start - PAGE)));
+  if (start) container.appendChild(earlier);
+  container.appendChild(sentinel);
+  sentinel._more = () => add(i + PAGE);
+  container._renderAll = () => { if (start) addEarlier(0); add(items.length); };
+  add(Math.max(start + PAGE, at + 20));
+  if (i < items.length) MORE.observe(sentinel);
+}

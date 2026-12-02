@@ -1,0 +1,26 @@
+[project]
+name = "jumpback"
+version = "0.1.0"
+description = "Search your Claude Code history and jump back into any session on Linux."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["pywebview>=5", "markdown-it-py>=2", "Pygments>=2.14"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "hypothesis>=6"]
+
+[project.scripts]
+jumpback = "jumpback.__main__:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["jumpback*"]
+
+[tool.setuptools.package-data]
+jumpback = ["ui/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

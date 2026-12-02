@@ -515,7 +515,8 @@ function openResumeDialog(key, s, opts) {
   $("resume-terminals").hidden = opts.terminals.length <= 1;
   $("resume-command").textContent = opts.command || "";
   $("resume-dialog").showModal();
-  const checked = $("resume-dialog").querySelector("#resume-terminals:not([hidden]) input:checked, input:checked");
+  const dialog = $("resume-dialog");
+  const checked = dialog.querySelector("#resume-terminals:not([hidden]) input:checked") || dialog.querySelector("input:checked");
   if (checked) checked.focus();
 }
 

@@ -14,5 +14,5 @@ def session_state(registry_status: str | None, items: Iterable[Item]) -> str:
     last = next((i for i in reversed(tuple(items)) if isinstance(i, Message) and not i.abandoned and i.role != "meta"), None)
     if last is None or last.role != "assistant":
         return RUNNING
-    pending = any(isinstance(b, ToolCall) and b.result is None for b in last.blocks)
-    return RUNNING if pending else WAITING
+    # a tool call, answered or not, means Claude still has work to do with it
+    return RUNNING if any(isinstance(b, ToolCall) for b in last.blocks) else WAITING

@@ -39,6 +39,6 @@ def test_state():
     assert session_state("idle", [msg("user", Text("x"))]) == WAITING          # registry wins
     assert session_state(None, [msg("user", Text("q")), msg("assistant", Text("a"))]) == WAITING
     assert session_state(None, [msg("assistant", call(None))]) == RUNNING      # tool still running
-    assert session_state(None, [msg("assistant", call("ok"))]) == WAITING
+    assert session_state(None, [msg("assistant", call("ok"))]) == RUNNING       # result being processed
     assert session_state(None, [msg("assistant", Text("a")), msg("user", Text("x"), abandoned=True)]) == WAITING
     assert session_state(None, [msg("user", Text("q"))]) == RUNNING

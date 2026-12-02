@@ -64,5 +64,6 @@ def plan(session: Session, config: str, seeing: Iterable[str], terminal: Termina
 def resume_command(session: Session, config: str, default_config: str) -> str:
     """The command a person can paste in any terminal: always available, the fallback of every failure."""
     var = config_var(config, default_config)
-    prefix = f"CLAUDE_CONFIG_DIR={shlex.quote(var)} " if var else ""
+    # ~/.claude means "no variable": an inherited one would resume under another account (R4).
+    prefix = f"CLAUDE_CONFIG_DIR={shlex.quote(var)} " if var else "env -u CLAUDE_CONFIG_DIR "
     return f"cd {shlex.quote(session.project or '.')} && {prefix}claude --resume {shlex.quote(session.session_id)}"

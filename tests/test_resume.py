@@ -86,4 +86,4 @@ def test_choose_config_follows_last_speaker():
 def test_copy_command_is_quoted():
     cmd = resume_command(session(project="/my proj"), "/home/u/.claude-b", DEFAULT)
     assert cmd == f"cd '/my proj' && CLAUDE_CONFIG_DIR=/home/u/.claude-b claude --resume {SID}"
-    assert "CLAUDE_CONFIG_DIR" not in resume_command(session(), DEFAULT, DEFAULT)
+    assert "&& env -u CLAUDE_CONFIG_DIR claude --resume" in resume_command(session(), DEFAULT, DEFAULT)

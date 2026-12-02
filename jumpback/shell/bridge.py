@@ -72,6 +72,8 @@ class Bridge:
         self._open_state: dict[str, str] = {}
         self._launch_lock = threading.Lock()
         self._launched: dict[str, float] = {}    # session id -> when we started it
+        self._poll_lock = threading.Lock()
+        self._fallback: dict[str, tuple] = {}   # session id -> (file stamp, state) for registries without status
         self._last_refresh = 0.0
         self._generation = 0
         self._cached: tuple[str, str | None, tuple] | None = None   # (key, agent, items) of the last opened thread
@@ -273,14 +275,28 @@ class Bridge:
 
     def poll(self) -> dict:
         """Called by the window every 2 s: open sessions, their state, background rescans."""
+        # Calls run in their own threads: a slow poll is skipped, not overlapped (no double notification).
+        if not self._poll_lock.acquire(blocking=False):
+            return {"open": self._open_state, "generation": self._generation}
+        try:
+            return self._poll()
+        finally:
+            self._poll_lock.release()
+
+    def _poll(self) -> dict:
         opened = processes.open_sessions(self._configs)
         states = {}
         for sid, o in opened.items():
             key = self._key_of(sid)
-            items = ()
-            if not o.status and key:   # fallback heuristic: parse apart, keep the reader's cache intact
-                items = build_thread(files.read_lines(self._sessions[key][0].path))
-            states[sid] = session_state(o.status, items)
+            if o.status or not key:
+                states[sid] = session_state(o.status, ())
+                continue
+            # Fallback heuristic: parse apart (the reader's cache stays intact), again only when the file changed.
+            path = self._sessions[key][0].path
+            stamp = files.file_stat(path)
+            if sid not in self._fallback or self._fallback[sid][0] != stamp:
+                self._fallback[sid] = (stamp, session_state(None, build_thread(files.read_lines(path))))
+            states[sid] = self._fallback[sid][1]
         if self._settings["notifications"]:
             for sid, state in states.items():
                 if state == WAITING and self._open_state.get(sid) not in (None, WAITING):

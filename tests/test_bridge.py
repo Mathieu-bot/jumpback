@@ -139,3 +139,21 @@ def test_two_quick_resumes_start_the_session_once(home, monkeypatch):  # R5
         t.join()
     assert len(spawned) == 1
     assert sorted(r.get("reason", "") for r in results) == ["", "already_open", "already_open", "already_open", "already_open"]
+
+
+def test_poll_fallback_parses_again_only_when_the_file_changes(home, monkeypatch):  # C16
+    from jumpback.shell import bridge as bridge_mod
+    from jumpback.shell.processes import OpenSession
+    b = make(home)
+    monkeypatch.setattr(bridge_mod.processes, "open_sessions",
+                        lambda configs: {SID: OpenSession(SID, 1, str(home / ".claude"), "/w", None)})   # no status
+    parsed = []
+    real = bridge_mod.build_thread
+    monkeypatch.setattr(bridge_mod, "build_thread", lambda lines, *a: parsed.append(1) or real(lines, *a))
+    b.poll(); b.poll()
+    assert len(parsed) == 1 and SID in b.poll()["open"]
+    path = next((home / ".claude" / "projects").rglob("*.jsonl"))
+    with open(path, "a") as f:
+        f.write("\n")
+    b.poll()
+    assert len(parsed) == 2

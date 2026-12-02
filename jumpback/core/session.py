@@ -5,6 +5,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Iterable
 
+from .nodes import safe_href
 from .records import Ignored, Line, Record, Unreadable
 
 TITLE_MAX = 90
@@ -104,9 +105,9 @@ def build_session(real_path: str, lines: Iterable[Line], file_stem: str) -> Sess
             ai_title = d["aiTitle"]
         elif line.type == "agent-name" and isinstance(d.get("agentName"), str):
             agent_name = d["agentName"]
-        elif line.type == "pr-link" and isinstance(d.get("prUrl"), str):
+        elif line.type == "pr-link" and isinstance(d.get("prUrl"), str) and safe_href(d["prUrl"]):   # R3: web links only
             num = d.get("prNumber")
-            prs[d["prUrl"]] = PullRequest(d["prUrl"], num if isinstance(num, int) else None,
+            prs[d["prUrl"]] = PullRequest(safe_href(d["prUrl"]), num if isinstance(num, int) else None,
                                           d.get("prRepository") if isinstance(d.get("prRepository"), str) else None)
     if messages == 0:
         return None

@@ -374,13 +374,14 @@ function fillMeta(s) {
   }
   const state = S.open[s.id];
   if (state) { const sp = el("span", "live " + state, t("state." + state)); meta.appendChild(sp); }
-  const pr = s.prs[s.prs.length - 1];   // the latest; the card lists them all
+  const prs = s.prs.filter((p) => SAFE_HREF.test(p.url));   // the core filters too (R3)
+  const pr = prs[prs.length - 1];   // the latest; the card lists them all
   if (pr) {
     const sp = el("span");
     const a = el("a", "", "PR #" + (pr.number || "?"));
     a.href = pr.url;
     sp.appendChild(a);
-    if (s.prs.length > 1) sp.appendChild(document.createTextNode("+" + (s.prs.length - 1)));
+    if (prs.length > 1) sp.appendChild(document.createTextNode("+" + (prs.length - 1)));
     meta.appendChild(sp);
   }
 }
@@ -416,7 +417,7 @@ function fillCard(data) {
   }
   if (s.prs.length) {
     const ul = el("ul");
-    for (const pr of s.prs) { const li = el("li"); const a = el("a", "", pr.repository ? `${pr.repository} #${pr.number}` : pr.url); a.href = pr.url; li.appendChild(a); ul.appendChild(li); }
+    for (const pr of s.prs.filter((p) => SAFE_HREF.test(p.url))) { const li = el("li"); const a = el("a", "", pr.repository ? `${pr.repository} #${pr.number}` : pr.url); a.href = pr.url; li.appendChild(a); ul.appendChild(li); }
     row("card.prs", ul);
   }
   if (d.continued_in && S.byKey.has(d.continued_in)) {

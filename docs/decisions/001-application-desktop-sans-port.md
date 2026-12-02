@@ -1,6 +1,6 @@
 # 001 — Application desktop, aucun port réseau
 
-**Statut** : proposée, à confirmer par le prototype (voir « Validation »)
+**Statut** : acceptée le 2026-12-03, après le prototype (voir « Validation »)
 **Date** : 2026-12-01
 
 ## Contexte
@@ -45,13 +45,19 @@ Un serveur local est exactement ce qui a permis des failles graves dans des outi
 - **Flathub** : lancer un terminal exige de sortir du bac à sable (`flatpak-spawn --host`). D'autres applications ont cette permission (VS Code, GNOME Builder), mais la règle officielle de Flathub reste à vérifier avant de promettre ce canal.
 - **Pas d'usage à distance** : non-objectif de la v1.
 
-## Validation (avant d'accepter)
+## Validation
 
-Prototype jetable : une fenêtre pywebview qui affiche une liste factice et lance kitty et tilix.
-- [ ] mémoire mesurée ≤ 150 Mo ;
-- [ ] `ss -ltnp` : aucun port ouvert par le processus ;
-- [ ] pont natif fonctionnel sans serveur HTTP ;
-- [ ] CSS moderne (grilles, `:has()`, thème du système) rendu correctement ;
-- [ ] lancement de deux terminaux différents : le faux `claude` y reçoit le bon dossier et le bon `CLAUDE_CONFIG_DIR`.
+Prototype jetable du 2026-12-03 (Debian 12, XFCE, X11, WebKitGTK 2.50.6, pywebview 6) :
+une fenêtre chargée en `file://`, un pont natif, puis kitty et tilix lancés avec un faux `claude`.
 
-Si un point échoue, on revient à l'option C.
+| Point | Résultat |
+|---|---|
+| Pont natif sans serveur HTTP, page en `file://` | ✅ |
+| `ss -ltnp` : aucun port ouvert par le processus | ✅ |
+| CSS moderne (grilles, `:has()`, thème du système) | ✅ |
+| kitty et tilix : le faux `claude` reçoit le bon dossier et le bon `CLAUDE_CONFIG_DIR` (retiré pour `~/.claude` même s'il était dans l'environnement) ; identifiant piégé inerte | ✅ |
+| Mémoire ≤ 150 Mo | ❌ **225 Mo** (PSS, page vide, trois processus : Python, `WebKitWebProcess`, `WebKitNetworkProcess`) |
+
+**Ce qu'on en tire :**
+- L'objectif de 150 Mo était irréaliste pour **toute** fenêtre web : l'option C (Tauri) utilise le même WebKitGTK et coûterait autant. Le repli prévu sur C n'apporterait rien. L'objectif devient **≤ 300 Mo PSS** avec un historique réel (spec, section 8).
+- **pywebview évalue du JavaScript** pour faire fonctionner son pont : la CSP doit autoriser `'unsafe-eval'`. Elle continue d'interdire les scripts en ligne et toute source externe ; la défense principale de R3 reste la construction du DOM sans HTML.

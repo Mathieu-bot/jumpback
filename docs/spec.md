@@ -194,7 +194,7 @@ On n'écrit que dans `$XDG_CACHE_HOME/<app>/` (jetable), `$XDG_CONFIG_HOME/<app>
 ∀ navigation :  origine(page) = fichiers de l'app ; tout lien externe s'ouvre dans le navigateur du système
 ```
 Dans une application desktop, une page piégée affichée dans la fenêtre aurait accès au pont, donc au lancement de terminaux. R3 est la règle de sécurité principale.
-- **Traduction** : le code transforme le Markdown en **arbre de nœuds** (données, pas du HTML) ; l'interface le construit avec `createElement` et `textContent`. Aucun `innerHTML`, `outerHTML`, `insertAdjacentHTML` ni `eval` dans l'interface. La politique de sécurité du contenu (CSP) interdit les scripts en ligne.
+- **Traduction** : le code transforme le Markdown en **arbre de nœuds** (données, pas du HTML) ; l'interface le construit avec `createElement` et `textContent`. Aucun `innerHTML`, `outerHTML`, `insertAdjacentHTML` ni `eval` dans l'interface. La politique de sécurité du contenu (CSP) interdit les scripts en ligne et toute source externe ; elle autorise `'unsafe-eval'`, dont le pont de pywebview a besoin ([ADR-001](decisions/001-application-desktop-sans-port.md)).
 - **Test** : fuzzing du convertisseur (aucune balise ni attribut hors liste blanche) ; corpus d'injections connues ; contrôle statique des fonctions interdites ; test de navigation (un lien externe n'est pas chargé dans la fenêtre).
 - **Variante boguée** : rendu d'un message par `innerHTML`.
 
@@ -276,7 +276,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 | De l'ouverture à la session reprise, au clavier | ≤ 5 s pour une session dont on connaît un mot | parcours chronométré |
 | Premier affichage | ≤ 2 s (index prêt), ≤ 30 s (premier lancement, 1 000 sessions) | script de mesure |
 | Ouvrir une session de 5 000 messages | ≤ 1 s | script de mesure |
-| Mémoire | ≤ 150 Mo | `ps` pendant le parcours de mesure |
+| Mémoire | ≤ 300 Mo PSS, WebKit compris (225 Mo mesurés pour une page vide) | `/proc/*/smaps_rollup` pendant le parcours de mesure |
 | Fichiers de Claude Code modifiés | 0 | R1 |
 | Ports ouverts | 0 | R2 |
 | Environnements testés avant la 1.0 | ≥ 3 bureaux × X11 et Wayland | matrice du README |

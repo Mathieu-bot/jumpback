@@ -73,6 +73,6 @@ L'index n'est jamais une source de vérité : on peut le supprimer à tout momen
 
 | # | Décision | Statut |
 |---|---|---|
-| [001](decisions/001-application-desktop-sans-port.md) | Application desktop, aucun port réseau | proposée, à confirmer par le prototype |
+| [001](decisions/001-application-desktop-sans-port.md) | Application desktop, aucun port réseau | acceptée (prototype du 2026-12-03) |
 | [002](decisions/002-coeur-pur-coque-fine.md) | Cœur pur, coque fine | proposée |
 | [003](decisions/003-dependances.md) | Trois dépendances, pas plus | proposée |

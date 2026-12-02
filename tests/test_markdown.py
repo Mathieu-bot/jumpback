@@ -9,6 +9,7 @@ INJECTIONS = [
     "[x](JaVaScRiPt:alert(1))", "[x]( data:text/html,<script>alert(1)</script>)", "![x](https://evil/t.png)",
     "<a href='javascript:x'>a</a>", "<svg onload=alert(1)>", "```html\n<script>x</script>\n```",
     "| a | b |\n|:-|-:|\n| <b onmouseover=x> | y |",
+    "[x](/etc/passwd)", "[x](page.html)", "[x](ftp://h/f)", "<file:///etc/passwd>",  # markdown-it allows these
 ]
 
 
@@ -29,7 +30,8 @@ def test_known_injections_stay_text():
     for text in INJECTIONS:
         nodes = to_nodes(text)
         assert all(is_safe(n) for n in nodes)
-        assert not any(e.tag == "a" and "javascript" in dict(e.attrs).get("href", "").lower() for e in flat(nodes))
+        assert not any(e.tag == "a" and not dict(e.attrs)["href"].startswith(("https://", "http://", "mailto:"))
+                       for e in flat(nodes))
 
 
 def test_structure():

@@ -34,11 +34,11 @@ SYNTAX: dict[str, Syntax] = {
 class Terminal:
     id: str        # desktop file id, e.g. "kitty.desktop"; "xdg-terminal-exec" for the fallback
     name: str      # display name from the desktop file
-    binary: str    # absolute path of the executable
-    kind: str      # key of SYNTAX
+    command: tuple[str, ...]   # the Exec= line without field codes, e.g. ("env", "GLFW_IM_MODULE=ibus", "/usr/bin/kitty")
+    kind: str                  # key of SYNTAX
 
 
 def terminal_argv(terminal: Terminal, command: tuple[str, ...]) -> tuple[str, ...]:
     syntax = SYNTAX[terminal.kind]
     tail = (shlex.join(command),) if syntax.as_string else command
-    return (terminal.binary, *syntax.before, *tail)
+    return (*terminal.command, *syntax.before, *tail)

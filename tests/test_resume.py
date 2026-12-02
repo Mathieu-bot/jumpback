@@ -9,8 +9,8 @@ from jumpback.core.session import Session
 from jumpback.core.terminal_syntax import SYNTAX, Terminal, terminal_argv
 
 SID = "0325b892-84dc-4ec6-8234-063252d40cb8"
-KITTY = Terminal("kitty.desktop", "kitty", "/usr/bin/kitty", "kitty")
-TILIX = Terminal("com.gexperts.Tilix.desktop", "Tilix", "/usr/bin/tilix", "tilix")
+KITTY = Terminal("kitty.desktop", "kitty", ("/usr/bin/kitty",), "kitty")
+TILIX = Terminal("com.gexperts.Tilix.desktop", "Tilix", ("/usr/bin/tilix",), "tilix")
 DEFAULT = "/home/u/.claude"
 
 
@@ -32,7 +32,7 @@ def test_refusals():
     assert ok(config="/home/u/.claude-z") == Refusal("not_visible")
     assert ok(claude=None) == Refusal("no_claude")
     assert ok(project_exists=False) == Refusal("project_missing")
-    assert ok(terminal=Terminal("x", "x", "/x", "kitty")) == Refusal("terminal_unavailable")
+    assert ok(terminal=Terminal("x", "x", ("/x",), "kitty")) == Refusal("terminal_unavailable")
 
 
 def run_inner(launch: Launch, tmp, env_extra):

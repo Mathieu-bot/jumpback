@@ -13,11 +13,16 @@ def pid_file(runtime_dir: str) -> str:
 
 
 def is_our_app(pid: int) -> bool:
+    """Python running our script or module; a shell whose command line merely mentions the name is not us."""
     try:
         with open(f"/proc/{pid}/cmdline", "rb") as f:
-            return APP_ID.encode() in f.read()
+            args = f.read().split(b"\0")
     except OSError:
         return False
+    if len(args) < 2 or not os.path.basename(args[0]).startswith(b"python"):
+        return False
+    me = APP_ID.encode()
+    return os.path.basename(args[1]) == me or args[1:3] == [b"-m", me]
 
 
 def acquire(runtime_dir: str, is_ours: Callable[[int], bool] = is_our_app) -> bool:

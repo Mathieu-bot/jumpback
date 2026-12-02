@@ -1,0 +1,111 @@
+import hashlib
+import json
+import os
+
+import pytest
+
+from jumpback.shell.bridge import Bridge, snippet_parts
+
+SID = "0325b892-84dc-4ec6-8234-063252d40cb8"
+
+
+def write(path, records):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(json.dumps(r) for r in records) + "\n")
+
+
+@pytest.fixture
+def home(tmp_path):
+    home = tmp_path / "home"
+    project = tmp_path / "work" / "api"
+    project.mkdir(parents=True)
+    write(home / ".claude" / "projects" / "-work-api" / f"{SID}.jsonl", [
+        {"type": "session-owner", "accountUuid": "ACC-B"},
+        {"type": "user", "uuid": "u1", "parentUuid": None, "sessionId": SID, "cwd": str(project),
+         "timestamp": "2026-01-01T10:00:00Z", "message": {"content": "Réparer le **login**"}},
+        {"type": "assistant", "uuid": "a1", "parentUuid": "u1", "sessionId": SID, "timestamp": "2026-01-01T10:01:00Z",
+         "message": {"model": "m", "content": [{"type": "text", "text": "<img src=x onerror=alert(1)> done"},
+                                              {"type": "tool_use", "id": "t1", "name": "Edit", "input": {"file_path": "/a.py"}}]}},
+        {"type": "user", "uuid": "r1", "parentUuid": "a1", "sessionId": SID,
+         "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}},
+    ])
+    (home / ".claude-b").mkdir()
+    os.symlink(home / ".claude" / "projects", home / ".claude-b" / "projects")
+    (home / ".claude.json").write_text(json.dumps({"oauthAccount": {"accountUuid": "ACC-A", "emailAddress": "a@x"}}))
+    (home / ".claude-b" / ".claude.json").write_text(json.dumps({"oauthAccount": {"accountUuid": "ACC-B", "emailAddress": "b@x"}}))
+    return home
+
+
+def make(home):
+    env = {"PATH": "/usr/bin:/bin", "XDG_CACHE_HOME": str(home / "c"), "XDG_CONFIG_HOME": str(home / "cf"),
+           "XDG_DATA_HOME": str(home / "d"), "XDG_RUNTIME_DIR": str(home / "r"), "XDG_DATA_DIRS": str(home / "none")}
+    bridge = Bridge(env, str(home))
+    bridge.refresh()
+    return bridge
+
+
+def fingerprint(home):
+    out = {}
+    for top in home.glob(".claude*"):
+        paths = [top] if top.is_file() else [p for p in top.rglob("*") if p.is_file()]
+        for p in paths:
+            out[str(p)] = (hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_mtime_ns)
+    return out
+
+
+def test_whole_flow_is_read_only(home):  # R1
+    before = fingerprint(home)
+    assert len(before) == 3   # session file, ~/.claude.json, ~/.claude-b/.claude.json
+    b = make(home)
+    ov = b.overview()
+    key = ov["sessions"][0]["key"]
+    b.search("reparer")
+    b.session(key)
+    b.poll()
+    b.resume_options(key)
+    b.set_favorite(key, True)
+    b.set_note(key, "à revoir")
+    b.resume(key, str(home / ".claude-b"), "none")
+    assert fingerprint(home) == before
+
+
+def test_overview_and_session(home):
+    b = make(home)
+    ov = b.overview()
+    assert ov["multi_account"] and len(ov["sessions"]) == 1          # one file seen through two configs (R6)
+    s = ov["sessions"][0]
+    assert s["title"] == "Réparer le **login**" and s["account"] == "ACC-B" and len(s["configs"]) == 2
+    payload = b.session(s["key"])
+    text = payload["items"][1]["blocks"][0]["nodes"]
+    assert text[0][0] == "p" and "<img" in text[0][2][0]               # stays text, never markup
+    assert payload["details"]["files"] == [["/a.py", 1]]
+    hit = b.search("login")[0]
+    assert hit["key"] == s["key"] and ["login", True] in hit["snippet"]
+
+
+def test_resume_uses_the_config_of_the_last_speaker_and_refuses_strangers(home):
+    b = make(home)
+    key = b.overview()["sessions"][0]["key"]
+    opts = b.resume_options(key)
+    assert opts["config"] == str(home / ".claude-b")                    # ACC-B spoke last (A8)
+    assert b.resume("nope", opts["config"], "x") == {"ok": False, "reason": "unknown"}
+    assert b.resume(key, "/etc", "x")["reason"] == "not_visible"       # a path from the UI is never trusted
+    assert b.resume(key, opts["config"], "no-terminal")["reason"] in ("terminal_unavailable", "no_claude")
+    assert b.copy_command(key, "/etc") is None
+
+
+def test_open_url_only_web_links(home):
+    b = make(home)
+    assert not b.open_url("javascript:alert(1)") and not b.open_url("file:///etc/passwd") and not b.open_url(["x"])
+
+
+def test_userdata_survives_restart(home):
+    b = make(home)
+    key = b.overview()["sessions"][0]["key"]
+    assert b.set_note(key, "à revoir") and b.set_favorite(key, True) and not b.set_note("nope", "x")
+    s = make(home).overview()["sessions"][0]
+    assert s["note"] == "à revoir" and s["favorite"]
+
+
+def test_snippet_parts():
+    assert snippet_parts("a \x02hit\x03 b") == [["a ", False], ["hit", True], [" b", False]]

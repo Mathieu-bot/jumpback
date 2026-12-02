@@ -92,9 +92,12 @@ class Index:
                     with self._lock:
                         self._db.execute("UPDATE files SET configs=? WHERE real=?", (configs, f.real))
                 continue
-            lines = list(read(f.real))
-            session = build_session(f.real, lines, os.path.basename(f.real)[:-len(".jsonl")])
-            rows = list(index_rows(session, lines)) if session else []
+            try:
+                lines = list(read(f.real))
+                session = build_session(f.real, lines, os.path.basename(f.real)[:-len(".jsonl")])
+                rows = list(index_rows(session, lines)) if session else []
+            except Exception:   # a file the parsers did not expect is skipped, never the whole history (C7)
+                session, rows = None, []
             with self._lock:
                 self._db.execute("DELETE FROM fts WHERE key IN (SELECT json_extract(session, '$.key') FROM files WHERE real=?)", (f.real,))
                 self._db.execute("INSERT OR REPLACE INTO files VALUES (?,?,?,?,?)",

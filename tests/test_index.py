@@ -95,3 +95,18 @@ def test_corrupted_cache_is_rebuilt(tmp_path):
     write_session(a, ["back again"])
     refresh(index, a)
     assert index.search("again")
+
+
+def test_a_file_that_breaks_parsing_skips_only_itself(tmp_path):
+    good, bad = tmp_path / "good.jsonl", tmp_path / "bad.jsonl"
+    write_session(good, ["deploy the api"])
+    write_session(bad, ["anything"], sid="11111111-1111-1111-1111-111111111111")
+
+    def read(path):
+        if path == str(bad):
+            raise RuntimeError("shape nobody expected")
+        return read_lines(path)
+
+    index = make(tmp_path)
+    assert index.refresh([SessionFile(str(p), ("/cfg",)) for p in (good, bad)], file_stat, read) == 2
+    assert len(index.sessions()) == 1 and index.search("deploy")

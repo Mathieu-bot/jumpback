@@ -38,7 +38,7 @@ def notify(title: str, body: str) -> bool:
         return False
     # some notification servers read markup in the body: show session text as text
     safe = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return spawn(["notify-send", "--app-name=Jumpback", title, safe])
+    return spawn(["notify-send", "--app-name=Jumpback", "--", title, safe])   # "--": a title may start with "-"
 
 
 def open_with_system(target: str) -> bool:

@@ -31,3 +31,11 @@ def test_capture_and_spawn_failures_are_values():
     assert launcher.capture(["/nonexistent/binary"]) is None
     assert launcher.capture(["false"]) is None
     assert launcher.spawn(["/nonexistent/binary"]) is False
+
+
+def test_notify_never_reads_the_title_as_an_option(monkeypatch):
+    sent = []
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(launcher, "spawn", lambda argv: sent.append(argv) or True)
+    launcher.notify("-u critical", "a <b> & c")
+    assert sent == [["notify-send", "--app-name=Jumpback", "--", "-u critical", "a &lt;b&gt; &amp; c"]]

@@ -422,12 +422,13 @@ class Bridge:
         if not chosen:
             return {"ok": False, "reason": "cancelled"}
         path = chosen if isinstance(chosen, str) else chosen[0]
-        items, _ = self._thread(key)
+        items, (_, agents) = self._thread(key)
+        threads = {a.agent_id: build_thread(list(files.read_lines(a.path))) for a in agents} if technical else {}
         merged = dict(export_mod.LABELS)
         if isinstance(labels, dict):
             merged.update({k: v for k, v in labels.items() if k in merged and isinstance(v, str)})
-        text = (export_mod.to_html(session, items, technical, lang if lang in ("en", "fr") else "en", merged) if fmt == "html"
-                else export_mod.to_markdown(session, items, technical, merged))
+        text = (export_mod.to_html(session, items, technical, lang if lang in ("en", "fr") else "en", merged, threads)
+                if fmt == "html" else export_mod.to_markdown(session, items, technical, merged, threads))
         owned = files.claude_paths(self._home, self._env, self._settings["extra_configs"]) + self._configs
         if not store.write_export(path, text, owned):
             return {"ok": False, "reason": "inside_config"}

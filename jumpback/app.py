@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
+from urllib.parse import unquote
 
 from .shell import instance
 from .shell.bridge import Bridge
 from .shell.store import app_dirs
 
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "index.html")
-UI_URL = "file://" + UI
+UI_URL = Path(UI).as_uri()   # percent-encoded: install paths may hold spaces or accents
 
 
 def main() -> int:
@@ -28,7 +30,8 @@ def main() -> int:
 
     def stay_home():
         # R3: the window only ever shows our own page; anything else is sent back.
-        if (window.get_current_url() or "").split("#")[0] != UI_URL:
+        # Compared decoded, so an encoded or plain URI from WebKit both count as home (no reload loop).
+        if unquote((window.get_current_url() or "").split("#")[0]) != unquote(UI_URL):
             window.load_url(UI_URL)
 
     def show_window():

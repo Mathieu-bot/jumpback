@@ -159,6 +159,7 @@ class Bridge:
         with self._lock:
             if self._cached and self._cached[:2] == (key, agent_id):
                 return self._cached[2]
+            generation = self._generation
         session, _ = self._sessions[key]
         agents = files.subagents(session.path)
         if agent_id is None:
@@ -173,7 +174,8 @@ class Bridge:
             extra = (lines, agents)
         result = (items, extra)
         with self._lock:
-            self._cached = (key, agent_id, result)
+            if self._generation == generation:   # a refresh meanwhile may have changed the file: do not keep it
+                self._cached = (key, agent_id, result)
         return result
 
     def _block_json(self, b, ref: str) -> dict:

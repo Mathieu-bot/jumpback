@@ -1,4 +1,5 @@
-"""The only module that writes files: our own folders and the export chosen by the user (spec R1, A18)."""
+"""Writes our own folders and the export chosen by the user, always atomically (spec R1, A18).
+The pid file (instance.py) and the search cache (index.py) are the only other writes; a test checks it."""
 from __future__ import annotations
 
 import json

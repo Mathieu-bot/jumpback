@@ -118,3 +118,24 @@ def test_userdata_survives_restart(home):
 
 def test_snippet_parts():
     assert snippet_parts("a \x02hit\x03 b") == [["a ", False], ["hit", True], [" b", False]]
+
+
+def test_two_quick_resumes_start_the_session_once(home, monkeypatch):  # R5
+    import threading
+    from jumpback.core.resume import Launch
+    from jumpback.shell import bridge as bridge_mod
+    b = make(home)
+    key = b.overview()["sessions"][0]["key"]
+    config = b.resume_options(key)["config"]
+    spawned = []
+    monkeypatch.setattr(bridge_mod.processes, "open_sessions", lambda configs: {})   # registry not written yet
+    monkeypatch.setattr(bridge_mod, "plan", lambda *a: Launch(("true",)))
+    monkeypatch.setattr(bridge_mod.launcher, "spawn", lambda argv: spawned.append(argv) or True)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(b.resume(key, config, "t"))) for _ in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert len(spawned) == 1
+    assert sorted(r.get("reason", "") for r in results) == ["", "already_open", "already_open", "already_open", "already_open"]

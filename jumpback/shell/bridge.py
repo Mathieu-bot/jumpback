@@ -26,6 +26,7 @@ from .index import HIT_END, HIT_START, Index
 
 RESULT_PREVIEW = 20_000      # characters of tool output sent when a call is opened; the rest on request
 NOTE_MAX = 20_000
+LAUNCH_GRACE = 30            # seconds a just-launched session counts as open, until Claude Code registers it (R5)
 REFRESH_EVERY = 10           # seconds between background rescans (C9)
 NOTIFY_TITLE = {"": "Claude is waiting for you", "en": "Claude is waiting for you", "fr": "Claude attend ta réponse"}
 
@@ -69,6 +70,8 @@ class Bridge:
         self._terminals = terminals.installed_terminals(env, home)
         self._claude = launcher.find_claude(env, home)
         self._open_state: dict[str, str] = {}
+        self._launch_lock = threading.Lock()
+        self._launched: dict[str, float] = {}    # session id -> when we started it
         self._last_refresh = 0.0
         self._generation = 0
         self._cached: tuple[str, str | None, tuple] | None = None   # (key, agent, items) of the last opened thread
@@ -310,6 +313,12 @@ class Bridge:
         return resume_command(self._sessions[key][0], config, files.default_config(self._home))
 
     def resume(self, key: str, config: str, terminal_id: str) -> dict:
+        # One resume at a time: pywebview runs each call in its own thread, and two quick Enter presses
+        # would otherwise both see the session closed and start it twice (R5).
+        with self._launch_lock:
+            return self._resume(key, config, terminal_id)
+
+    def _resume(self, key: str, config: str, terminal_id: str) -> dict:
         if key not in self._sessions:
             return {"ok": False, "reason": "unknown"}
         session, configs = self._sessions[key]
@@ -320,6 +329,8 @@ class Bridge:
             if method:
                 return {"ok": True, "action": "focused", "method": method}
             return {"ok": False, "reason": "open_elsewhere", "holder": focus.terminal_name(o.pid), "cwd": o.cwd}
+        if time.monotonic() - self._launched.get(session.session_id, -LAUNCH_GRACE) < LAUNCH_GRACE:
+            return {"ok": False, "reason": "already_open"}   # started a moment ago, not registered yet
         terminal = next((t for t in self._terminals if t.id == terminal_id), None)
         decision = plan(session, config, configs, terminal, self._terminals, frozenset(opened), self._claude,
                         files.is_dir(session.project), files.default_config(self._home))
@@ -328,6 +339,7 @@ class Bridge:
             return {"ok": False, "reason": decision.reason, "command": command}
         if not launcher.spawn(decision.argv):
             return {"ok": False, "reason": "launch_failed", "command": command}
+        self._launched[session.session_id] = time.monotonic()
         self._set("terminal", terminal_id)
         return {"ok": True, "action": "launched"}
 

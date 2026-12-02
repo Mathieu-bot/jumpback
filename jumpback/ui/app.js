@@ -475,8 +475,12 @@ async function resume(key) {
   openResumeDialog(key, s, opts);
 }
 
+let resuming = false;
 async function finishResume(key, config, terminal) {
-  const r = await S.api.resume(key, config, terminal);
+  if (resuming) return;   // a held or repeated Enter asks once
+  resuming = true;
+  let r;
+  try { r = await S.api.resume(key, config, terminal); } finally { resuming = false; }
   if (r.ok) {
     const term = (S.ov.terminals.find((x) => x.id === terminal) || {}).name || "";
     toast(r.action === "focused" ? t("resume.focused") : t("resume.launched", { terminal: term }));

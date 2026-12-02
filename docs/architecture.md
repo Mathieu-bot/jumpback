@@ -19,7 +19,7 @@ Un seul processus, deux couches : **un cœur pur** qui calcule et **une coque** 
 │   focus.py       une stratégie par environnement (C5)            │
 │   settings.py    préférences dans $XDG_CONFIG_HOME               │
 │   userdata.py    favoris et notes dans $XDG_DATA_HOME (A18)      │
-│   instance.py    instance unique : fichier pid + SIGUSR1 (A19)   │
+│   instance.py    instance unique : fichier pid + SIGUSR2 (A19)   │
 │   live.py        relecture des sessions ouvertes (C16)           │
 └───────────────┬─────────────────────────────────────────────────┘
                 │ valeurs figées

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import os
-import signal
 import sys
 
 from .shell import instance
@@ -38,7 +37,7 @@ def main() -> int:
         return GLib.SOURCE_CONTINUE
 
     window.events.loaded += stay_home
-    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, show_window)
+    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, instance.SIGNAL, show_window)
     try:
         webview.start(gui="gtk", private_mode=True, debug=bool(env.get("JUMPBACK_DEBUG")))
     finally:

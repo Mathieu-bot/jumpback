@@ -1,4 +1,4 @@
-"""Single instance without any socket (spec A19, R2): a pid file and SIGUSR1."""
+"""Single instance without any socket (spec A19, R2): a pid file and SIGUSR2."""
 from __future__ import annotations
 
 import os
@@ -6,6 +6,8 @@ import signal
 from typing import Callable
 
 from .. import APP_ID
+
+SIGNAL = signal.SIGUSR2   # not SIGUSR1: WebKit's JavaScript engine uses it for its garbage collector
 
 
 def pid_file(runtime_dir: str) -> str:
@@ -35,7 +37,7 @@ def acquire(runtime_dir: str, is_ours: Callable[[int], bool] = is_our_app) -> bo
         other = 0
     if other and other != os.getpid() and is_ours(other):
         try:
-            os.kill(other, signal.SIGUSR1)
+            os.kill(other, SIGNAL)
             return False
         except OSError:
             pass  # it died in between: take over

@@ -24,7 +24,7 @@ from ..core.tree import Folder, build_tree, group_files
 from . import files, focus, launcher, processes, store, terminals
 from .index import HIT_END, HIT_START, Index
 
-RESULT_PREVIEW = 20_000      # characters of tool output sent with the session; the rest on request
+RESULT_PREVIEW = 20_000      # characters of tool output sent when a call is opened; the rest on request
 NOTE_MAX = 20_000
 REFRESH_EVERY = 10           # seconds between background rescans (C9)
 NOTIFY_TITLE = {"": "Claude is waiting for you", "en": "Claude is waiting for you", "fr": "Claude attend ta réponse"}
@@ -181,15 +181,8 @@ class Bridge:
         if isinstance(b, Image):
             return {"type": "image", "ref": ref}
         if isinstance(b, ToolCall):
-            filename = ""
-            if b.name in ("Read", "Write", "Edit") and '"file_path"' in b.input:
-                filename = b.summary
-            result = b.result or ""
-            return {"type": "tool", "id": b.id, "name": b.name, "summary": b.summary,
-                    "input": [node_json(n) for n in highlight(b.input, "json")],
-                    "result": [node_json(n) for n in highlight(result[:RESULT_PREVIEW], filename=filename)] if filename
-                    else result[:RESULT_PREVIEW],
-                    "truncated": len(result) > RESULT_PREVIEW, "has_result": b.result is not None,
+            # Input and output are sent only when the call is opened (tool()): they are most of a session's weight.
+            return {"type": "tool", "id": b.id, "name": b.name, "summary": b.summary, "has_result": b.result is not None,
                     "error": b.is_error, "images": [f"{ref}.{i}" for i in range(len(b.images))], "agent": b.agent_id}
         return {"type": "unknown"}
 
@@ -244,6 +237,23 @@ class Bridge:
         except (ValueError, IndexError, AttributeError, StopIteration):
             return None
         return f"data:{img.media_type};base64,{img.data}"
+
+    def tool(self, key: str, agent_id: str | None, ref: str) -> dict | None:
+        """Body of one tool call, highlighted, with the output cut at RESULT_PREVIEW."""
+        if key not in self._sessions or not isinstance(ref, str):
+            return None
+        try:
+            b = self._block(key, agent_id, ref)
+        except (ValueError, IndexError, StopIteration):
+            return None
+        if not isinstance(b, ToolCall):
+            return None
+        filename = b.summary if b.name in ("Read", "Write", "Edit") and '"file_path"' in b.input else ""
+        result = b.result or ""
+        return {"input": [node_json(n) for n in highlight(b.input, "json")],
+                "result": [node_json(n) for n in highlight(result[:RESULT_PREVIEW], filename=filename)] if filename
+                else result[:RESULT_PREVIEW],
+                "truncated": len(result) > RESULT_PREVIEW}
 
     def full_result(self, key: str, agent_id: str | None, ref: str) -> str | None:
         if key not in self._sessions or not isinstance(ref, str):

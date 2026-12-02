@@ -69,6 +69,10 @@ def test_whole_flow_is_read_only(home):  # R1
     assert fingerprint(home) == before
 
 
+def textOf(node):
+    return node if isinstance(node, str) else "".join(textOf(c) for c in node[2])
+
+
 def test_overview_and_session(home):
     b = make(home)
     ov = b.overview()
@@ -79,6 +83,11 @@ def test_overview_and_session(home):
     text = payload["items"][1]["blocks"][0]["nodes"]
     assert text[0][0] == "p" and "<img" in text[0][2][0]               # stays text, never markup
     assert payload["details"]["files"] == [["/a.py", 1]]
+    tool = payload["items"][1]["blocks"][1]
+    assert tool["name"] == "Edit" and "input" not in tool                # bodies stay out of the payload
+    ref = "1.1"
+    assert '"/a.py"' in "".join(textOf(n) for n in b.tool(s["key"], None, ref)["input"])
+    assert b.tool(s["key"], None, "1.0") is None and b.tool("nope", None, ref) is None
     hit = b.search("login")[0]
     assert hit["key"] == s["key"] and ["login", True] in hit["snippet"]
 

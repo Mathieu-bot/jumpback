@@ -157,3 +157,12 @@ def test_poll_fallback_parses_again_only_when_the_file_changes(home, monkeypatch
         f.write("\n")
     b.poll()
     assert len(parsed) == 2
+
+
+def test_export_preview_shows_what_the_file_will_hold(home):  # C10, A12
+    b = make(home)
+    key = b.overview()["sessions"][0]["key"]
+    plain, technical = b.export_preview(key, False), b.export_preview(key, True)
+    assert "done" in plain["text"] and '"file_path"' not in plain["text"] and not plain["truncated"]
+    assert '"file_path"' in technical["text"] and technical["size"] > plain["size"]
+    assert b.export_preview("nope", False) is None and b.export_preview(key, "yes") is None

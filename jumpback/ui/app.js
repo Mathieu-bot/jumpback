@@ -563,18 +563,32 @@ $("note").addEventListener("input", () => {
 });
 
 // export (A12)
+const exportLabels = () => ({ user: t("role.user"), assistant: t("role.assistant"), meta: t("role.meta"),
+  compaction: t("msg.compaction"), thinking: t("msg.thinking"), tool: t("export.tool"), abandoned: t("msg.abandoned"),
+  agent: t("export.agent") });
+
+// C10: the user sees what the file will contain before choosing where to save it.
+async function updatePreview() {
+  const p = await S.api.export_preview(S.shown, $("export-tech").checked, exportLabels());
+  if (!p) return;
+  const size = new Intl.NumberFormat(LANG, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 }).format(Math.max(1, p.size / 1024));
+  $("export-size").textContent = t("export.preview", { size });
+  $("export-preview").textContent = p.text + (p.truncated ? "\n…" : "");
+  $("export-preview").scrollTop = 0;
+}
+
 $("b-export").addEventListener("click", () => {
   $("export-tech").checked = false;
   $("export-warning").hidden = true;
+  $("export-preview").textContent = "";
   $("export-dialog").showModal();
+  updatePreview();
 });
-$("export-tech").addEventListener("change", () => ($("export-warning").hidden = !$("export-tech").checked));
+$("export-tech").addEventListener("change", () => { $("export-warning").hidden = !$("export-tech").checked; updatePreview(); });
 $("export-cancel").addEventListener("click", () => $("export-dialog").close());
 $("export-form").addEventListener("submit", async () => {
   const fmt = new FormData($("export-form")).get("fmt");
-  const labels = { user: t("role.user"), assistant: t("role.assistant"), meta: t("role.meta"),
-                   compaction: t("msg.compaction"), thinking: t("msg.thinking"), tool: "Tool", abandoned: t("msg.abandoned") };
-  const r = await S.api.export(S.shown, fmt, $("export-tech").checked, labels, LANG);
+  const r = await S.api.export(S.shown, fmt, $("export-tech").checked, exportLabels(), LANG);
   if (r.ok) toast(t("export.done", { path: shortPath(r.path) }));
   else if (r.reason === "inside_config") toast(t("export.inside_config"));
 });

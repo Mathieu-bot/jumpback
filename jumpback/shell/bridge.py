@@ -26,6 +26,7 @@ from .index import HIT_END, HIT_START, Index
 
 RESULT_PREVIEW = 20_000      # characters of tool output sent when a call is opened; the rest on request
 NOTE_MAX = 20_000
+PREVIEW_CHARS = 60_000       # characters of the export preview sent to the window
 LAUNCH_GRACE = 30            # seconds a just-launched session counts as open, until Claude Code registers it (R5)
 REFRESH_EVERY = 10           # seconds between background rescans (C9)
 NOTIFY_TITLE = {"": "Claude is waiting for you", "en": "Claude is waiting for you", "fr": "Claude attend ta réponse"}
@@ -408,6 +409,24 @@ class Bridge:
             threading.Thread(target=self.refresh, daemon=True).start()
         return ok
 
+    def _export_text(self, key: str, fmt: str, technical: bool, labels: dict | None, lang: str) -> str:
+        session, _ = self._sessions[key]
+        items, (_, agents) = self._thread(key)
+        threads = {a.agent_id: build_thread(list(files.read_lines(a.path))) for a in agents} if technical else {}
+        merged = dict(export_mod.LABELS)
+        if isinstance(labels, dict):
+            merged.update({k: v for k, v in labels.items() if k in merged and isinstance(v, str)})
+        if fmt == "html":
+            return export_mod.to_html(session, items, technical, lang if lang in ("en", "fr") else "en", merged, threads)
+        return export_mod.to_markdown(session, items, technical, merged, threads)
+
+    def export_preview(self, key: str, technical: bool, labels: dict | None = None) -> dict | None:
+        """C10: what the export will contain, as Markdown text, before choosing where to save it."""
+        if key not in self._sessions or not isinstance(technical, bool):
+            return None
+        text = self._export_text(key, "md", technical, labels, "en")
+        return {"text": text[:PREVIEW_CHARS], "truncated": len(text) > PREVIEW_CHARS, "size": len(text.encode())}
+
     def export(self, key: str, fmt: str, technical: bool, labels: dict | None = None, lang: str = "en") -> dict:
         if key not in self._sessions or fmt not in ("html", "md") or not isinstance(technical, bool):
             return {"ok": False, "reason": "invalid"}
@@ -422,13 +441,7 @@ class Bridge:
         if not chosen:
             return {"ok": False, "reason": "cancelled"}
         path = chosen if isinstance(chosen, str) else chosen[0]
-        items, (_, agents) = self._thread(key)
-        threads = {a.agent_id: build_thread(list(files.read_lines(a.path))) for a in agents} if technical else {}
-        merged = dict(export_mod.LABELS)
-        if isinstance(labels, dict):
-            merged.update({k: v for k, v in labels.items() if k in merged and isinstance(v, str)})
-        text = (export_mod.to_html(session, items, technical, lang if lang in ("en", "fr") else "en", merged, threads)
-                if fmt == "html" else export_mod.to_markdown(session, items, technical, merged, threads))
+        text = self._export_text(key, fmt, technical, labels, lang)
         owned = files.claude_paths(self._home, self._env, self._settings["extra_configs"]) + self._configs
         if not store.write_export(path, text, owned):
             return {"ok": False, "reason": "inside_config"}

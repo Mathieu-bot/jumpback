@@ -180,6 +180,10 @@ legend { font-weight: 600; margin-bottom: 6px; }
 .choices label:hover { background: var(--raised); }
 .fallback { color: var(--muted); font-size: 13px; }
 .fallback code { display: block; margin-top: 4px; font-family: var(--mono); font-size: 12px; background: var(--ground); color: var(--ink); padding: 8px; border-radius: var(--radius); overflow-wrap: anywhere; user-select: all; }
+#export-dialog { width: min(44rem, 92vw); }
+dialog { max-height: 92vh; overflow: auto; }
+.export-preview { max-height: 30vh; overflow: auto; margin: 0; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: var(--mono); font-size: 12px; background: var(--ground); border-radius: var(--radius); }
 .warning { color: var(--danger); font-size: 13px; }
 .help { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
 .field-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }

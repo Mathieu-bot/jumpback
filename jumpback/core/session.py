@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Iterable
 
 from .nodes import safe_href
-from .records import Ignored, Line, Record, Unreadable
+from .records import Ignored, Line, Unreadable
 
 TITLE_MAX = 90
 

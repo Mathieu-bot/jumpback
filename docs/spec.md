@@ -146,9 +146,9 @@ Chaque exigence passe trois questions, dans l'ordre :
 | A14 | Que fait la sélection, que fait `Entrée` ? | **Sélectionner** un résultat (flèches, clic) affiche la conversation, rien d'autre. **`Entrée`** ou le bouton « Reprendre » ramène dans la session : passage sur la session si elle est ouverte (C5), sinon reprise (R4) | Relire ne coûte rien et ne lance jamais de terminal par erreur |
 | A15 | Qu'est-ce que la recherche couvre ? | Les messages de l'utilisateur et de Claude, les titres, et le résumé d'une ligne de chaque appel d'outil (commande, fichier). **Pas** les sorties d'outils ni les raisonnements | Index petit et rapide ; on retrouve ce qui a été **dit**. Les sorties d'outils contiennent surtout du bruit et des secrets |
 | A16 | Une conversation a des branches (message modifié, retour en arrière) ? | On affiche **tout**, dans l'ordre du fichier. Le fil principal est la chaîne des parents du dernier message (en traversant les compactions). Un message hors de ce fil et sans lien d'outil avec lui est marqué « branche abandonnée », replié | Rien n'est caché ni inventé ; la lecture suit ce que l'utilisateur a vécu |
-| A17 | Comment savoir si une session ouverte attend une réponse ? | « attend ta réponse » si le dernier message du fil est une réponse de Claude sans appel d'outil en attente ; « en cours » sinon. C'est une **heuristique** : une demande de permission n'est pas dans le fichier | Écrit comme tel dans l'interface et dans [claude-code-format.md](claude-code-format.md) |
+| A17 | Comment savoir si une session ouverte attend une réponse ? | D'abord le champ `status` du registre des sessions ouvertes (`busy` = « en cours », toute autre valeur = « attend ta réponse »). S'il manque : « attend ta réponse » si le dernier message du fil est une réponse de Claude sans appel d'outil en attente, « en cours » sinon | Le registre est écrit par Claude Code lui-même ; l'heuristique ne sert que de repli et est signalée comme telle |
 | A18 | Où vivent favoris et notes ? | `$XDG_DATA_HOME/<app>/` (données de l'utilisateur, pas le cache), indexés par `sessionId`. Écriture atomique (fichier temporaire puis renommage) | Survivent à la suppression du cache ; jamais dans les fichiers de Claude Code (R1) |
-| A19 | Instance unique, comment ? | Un fichier `$XDG_RUNTIME_DIR/<app>.pid` ; la seconde instance envoie `SIGUSR1` à la première, qui montre sa fenêtre, puis se termine. **Aucune** socket | Compatible avec R2 ; le focus final dépend du bureau |
+| A19 | Instance unique, comment ? | Un fichier `$XDG_RUNTIME_DIR/<app>.pid` ; la seconde instance envoie `SIGUSR2` à la première, qui montre sa fenêtre, puis se termine. **Aucune** socket. Pas `SIGUSR1` : le moteur JavaScript de WebKit s'en sert pour son ramasse-miettes | Compatible avec R2 ; le focus final dépend du bureau |
 
 ## 6. Règles critiques (formules)
 
@@ -194,7 +194,7 @@ On n'écrit que dans `$XDG_CACHE_HOME/<app>/` (jetable), `$XDG_CONFIG_HOME/<app>
 ∀ navigation :  origine(page) = fichiers de l'app ; tout lien externe s'ouvre dans le navigateur du système
 ```
 Dans une application desktop, une page piégée affichée dans la fenêtre aurait accès au pont, donc au lancement de terminaux. R3 est la règle de sécurité principale.
-- **Traduction** : le code transforme le Markdown en **arbre de nœuds** (données, pas du HTML) ; l'interface le construit avec `createElement` et `textContent`. Aucun `innerHTML`, `outerHTML`, `insertAdjacentHTML` ni `eval` dans l'interface. La politique de sécurité du contenu (CSP) interdit les scripts en ligne.
+- **Traduction** : le code transforme le Markdown en **arbre de nœuds** (données, pas du HTML) ; l'interface le construit avec `createElement` et `textContent`. Aucun `innerHTML`, `outerHTML`, `insertAdjacentHTML` ni `eval` dans l'interface. La politique de sécurité du contenu (CSP) interdit les scripts en ligne et toute source externe ; elle autorise `'unsafe-eval'`, dont le pont de pywebview a besoin ([ADR-001](decisions/001-application-desktop-sans-port.md)).
 - **Test** : fuzzing du convertisseur (aucune balise ni attribut hors liste blanche) ; corpus d'injections connues ; contrôle statique des fonctions interdites ; test de navigation (un lien externe n'est pas chargé dans la fenêtre).
 - **Variante boguée** : rendu d'un message par `innerHTML`.
 
@@ -276,7 +276,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 | De l'ouverture à la session reprise, au clavier | ≤ 5 s pour une session dont on connaît un mot | parcours chronométré |
 | Premier affichage | ≤ 2 s (index prêt), ≤ 30 s (premier lancement, 1 000 sessions) | script de mesure |
 | Ouvrir une session de 5 000 messages | ≤ 1 s | script de mesure |
-| Mémoire | ≤ 150 Mo | `ps` pendant le parcours de mesure |
+| Mémoire | ≤ 300 Mo PSS, WebKit compris (225 Mo mesurés pour une page vide) | `/proc/*/smaps_rollup` pendant le parcours de mesure |
 | Fichiers de Claude Code modifiés | 0 | R1 |
 | Ports ouverts | 0 | R2 |
 | Environnements testés avant la 1.0 | ≥ 3 bureaux × X11 et Wayland | matrice du README |

@@ -20,7 +20,7 @@ Statuts :
 | Sessions | `projects/<chemin encodé>/<sessionId>.jsonl` | observé | R6, C2 | Plus aucune session trouvée |
 | `projects/` partagé | peut être un lien symbolique commun à plusieurs configurations | observé | R6 | — (déjà géré) |
 | Sous-agents | `projects/<…>/<sessionId>/subagents/agent-<id>.jsonl` et `agent-<id>.meta.json` (`agentType`, `description`, `toolUseId`, `spawnDepth`, `model`) | observé | C6 | Sous-agents affichés en fin de session, « non rattachés » ; rien de faux |
-| Sessions ouvertes | `<config>/sessions/<pid>.json` : `pid`, `sessionId`, `cwd`, `procStart`, `startedAt` | observé | R5, C5 | **R5 ne protège plus.** Repli : chercher un processus `claude --resume <id>`, moins fiable |
+| Sessions ouvertes | `<config>/sessions/<pid>.json` : `pid`, `sessionId`, `cwd`, `procStart` (= champ 22 de `/proc/<pid>/stat`), `startedAt`, `status` (`busy`…), `statusUpdatedAt` | observé (2.1.334) | R5, C5, A17 | **R5 ne protège plus.** Repli : chercher un processus `claude --resume <id>`, moins fiable |
 
 ## Lignes d'une session (JSON Lines, une ligne = un objet avec `type`)
 
@@ -43,7 +43,7 @@ Statuts :
 
 ## Ce qui n'est pas dans les fichiers
 
-- **Une demande de permission en attente** n'est pas écrite : l'état « attend ta réponse » (A17) est une heuristique.
+- **Une demande de permission en attente** n'est pas écrite dans la session : seul le `status` du registre peut la refléter ; sans lui, l'état « attend ta réponse » (A17) est une heuristique.
 - **Plusieurs enfants pour un même parent** sont fréquents (appels d'outils en parallèle) : seuls ceux sans lien d'outil avec le fil principal sont une vraie branche (A16). Mesuré : 2 % de messages hors du fil, dont 92 % de résultats d'outils parallèles.
 
 ## Commandes

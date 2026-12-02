@@ -227,13 +227,13 @@ function renderItems(container, items, ctx, at = -1) {
   earlier.type = "button";
   const add = (end) => {
     const f = document.createDocumentFragment();
-    for (; i < Math.min(items.length, end); i++) f.appendChild(renderItem(items[i], ctx, i, items[i - 1]));
+    for (; i < Math.min(items.length, end); i++) f.appendChild(renderItem(items[i], ctx, i, i > start ? items[i - 1] : null));
     sentinel.before(f);
     if (i >= items.length) { MORE.unobserve(sentinel); sentinel.remove(); }
   };
   const addEarlier = (from) => {
     const f = document.createDocumentFragment();
-    for (let j = from; j < start; j++) f.appendChild(renderItem(items[j], ctx, j, items[j - 1]));
+    for (let j = from; j < start; j++) f.appendChild(renderItem(items[j], ctx, j, j > from ? items[j - 1] : null));
     const reader = document.getElementById("reader"), height = reader.scrollHeight;
     earlier.after(f);
     reader.scrollTop += reader.scrollHeight - height;   // keep what the user was reading in place

@@ -410,7 +410,8 @@ class Bridge:
             merged.update({k: v for k, v in labels.items() if k in merged and isinstance(v, str)})
         text = (export_mod.to_html(session, items, technical, lang if lang in ("en", "fr") else "en", merged) if fmt == "html"
                 else export_mod.to_markdown(session, items, technical, merged))
-        if not store.write_export(path, text, self._configs):
+        owned = files.claude_paths(self._home, self._env, self._settings["extra_configs"]) + self._configs
+        if not store.write_export(path, text, owned):
             return {"ok": False, "reason": "inside_config"}
         return {"ok": True, "path": path}
 

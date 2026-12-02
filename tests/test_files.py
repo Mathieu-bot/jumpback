@@ -52,3 +52,14 @@ def test_subagents(tmp_path):
     home = make_home(tmp_path)
     (sa,) = files.subagents(str(home / ".claude/projects/-p/s1.jsonl"))
     assert sa.agent_id == "a1" and sa.meta == {"toolUseId": "t1"}
+
+
+def test_claude_paths_cover_state_files_and_configs_without_projects(tmp_path):
+    from jumpback.shell import files, store
+    (tmp_path / ".claude.json").write_text("{}")
+    (tmp_path / ".claude-new").mkdir()                         # no projects/ yet
+    owned = files.claude_paths(str(tmp_path), {"CLAUDE_CONFIG_DIR": str(tmp_path / "elsewhere")}, ["~/extra"])
+    for target in (".claude.json", ".claude-new/x.html", ".claude/x.html", "elsewhere/x.html"):
+        assert not store.write_export(str(tmp_path / target), "x", owned), target
+    assert (tmp_path / ".claude.json").read_text() == "{}"
+    assert store.write_export(str(tmp_path / "out.html"), "ok", owned)

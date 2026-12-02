@@ -42,6 +42,14 @@ def discover_configs(home: str, env: Mapping[str, str], extra: Iterable[str] = (
     return tuple(configs)
 
 
+def claude_paths(home: str, env: Mapping[str, str], extra: Iterable[str] = ()) -> tuple[str, ...]:
+    """Everything Claude Code owns, with or without projects/ (~/.claude.json included): never written to (R1)."""
+    paths = [default_config(home), *glob.glob(os.path.join(home, ".claude*")), *extra]
+    if env.get("CLAUDE_CONFIG_DIR"):
+        paths.append(env["CLAUDE_CONFIG_DIR"])
+    return tuple(os.path.abspath(os.path.expanduser(p)) for p in paths)
+
+
 def find_files(configs: Iterable[str]) -> list[FoundFile]:
     found = []
     for config in configs:

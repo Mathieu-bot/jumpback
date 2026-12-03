@@ -36,9 +36,10 @@ sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
 sudo apt install wmctrl          # facultatif : aller sur une session déjà ouverte, sous X11
 ```
 
-Puis, depuis le dossier du projet :
+Puis récupérez le code et installez-le :
 
 ```sh
+git clone https://github.com/Mathieu-bot/jumpback.git && cd jumpback
 python3 -m venv --system-site-packages .venv   # --system-site-packages : pour voir GTK et WebKit du système
 .venv/bin/pip install .
 .venv/bin/jumpback --install-desktop           # une seule fois : ajoute Jumpback au menu des applications

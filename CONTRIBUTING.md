@@ -48,4 +48,6 @@ The same suite runs on GitHub for every pull request.
 
 The website's download button always points to the latest release, so it never needs updating. The website itself lives in [site/](site/) and is deployed by [pages.yml](.github/workflows/pages.yml) on every change to main.
 
+The Python dependency versions used by CI and bundled in the .deb are pinned in one place: [packaging/requirements.txt](packaging/requirements.txt).
+
 To try the package locally: `sh packaging/build-deb.sh`, then `sudo apt install ./dist/jumpback.deb`.

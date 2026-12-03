@@ -1,0 +1,9 @@
+# The exact Python dependency versions the tests run with and the .deb ships.
+# Change a version here only: CI installs these as constraints, packaging/build-deb.sh bundles them.
+pywebview==6.2.1
+bottle==0.13.5
+proxy_tools==0.1.0
+typing_extensions==4.16.0
+markdown-it-py==4.2.0
+mdurl==0.1.2
+Pygments==2.14.0

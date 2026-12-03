@@ -26,7 +26,7 @@ jobs:
       # Only the page and its images are published, not the rest of the repository.
       - run: |
           mkdir -p _site/images
-          cp site/* _site/
+          cp -r site/. _site/
           cp docs/images/* jumpback/ui/icon.svg _site/images/
       - uses: actions/upload-pages-artifact@v3
       - id: deployment

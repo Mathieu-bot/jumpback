@@ -9,16 +9,16 @@ VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
 PKG=build/deb
 rm -rf "$PKG" && mkdir -p "$PKG/DEBIAN" "$PKG/usr/bin" dist
 
-# Same versions as the test environment: the .deb runs exactly what was tested.
+# The versions CI tests with (packaging/requirements.txt): the .deb runs exactly what was tested.
 "$PYTHON" -m pip install --quiet --no-deps --no-compile --target "$PKG/usr/lib/jumpback" . \
-    pywebview==6.2.1 bottle==0.13.5 proxy_tools==0.1.0 typing_extensions==4.16.0 \
-    markdown-it-py==4.2.0 mdurl==0.1.2 Pygments==2.14.0
+    -r packaging/requirements.txt
 rm -rf "$PKG/usr/lib/jumpback/bin" "$PKG"/usr/lib/jumpback/*.dist-info
 
 # The path is set inside Python, not with PYTHONPATH: the terminals Jumpback opens inherit its environment.
+# -I: never import from the folder it is started in (a stray json.py would replace the real one).
 cat > "$PKG/usr/bin/jumpback" <<'EOF'
 #!/bin/sh
-exec /usr/bin/python3 -c 'import sys; sys.path.insert(0, "/usr/lib/jumpback")
+exec /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, "/usr/lib/jumpback")
 from jumpback.app import main; sys.exit(main())' "$@"
 EOF
 chmod 755 "$PKG/usr/bin/jumpback"

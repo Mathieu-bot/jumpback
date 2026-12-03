@@ -35,7 +35,7 @@ Going back into the session is the product: the right account, the right folder,
 - Window is pywebview over WebKitGTK; UI is vanilla HTML/CSS/JS. The DOM is built with createElement/textContent only; CSP forbids inline scripts/styles and any external resource, so only system fonts and local files.
 - English and French interface; light and dark themes following the system, with an override.
 - Full keyboard use; the search field is focused at start.
-- Exports: standalone HTML or Markdown, conversation only by default, technical details on request with a warning.
+- Exports: standalone HTML or Markdown file, or "Copy as Markdown" to the clipboard; conversation only by default, technical details on request with a warning; the header names the project folder, never its full path.
 
 ## Brand Commitments
 

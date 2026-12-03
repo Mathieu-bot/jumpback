@@ -10,7 +10,7 @@
 | No network port is ever opened | [R2](docs/spec.md#r2--aucun-port-réseau) | `ss` during a full run |
 | Session content never runs in the window | [R3](docs/spec.md#r3--le-contenu-ne-sexécute-jamais) | fuzzing, an injection corpus, no dangerous HTML API in the UI |
 | A resume only runs `claude --resume <id>`, with the id passed as an argument | [R4](docs/spec.md#r4--reprise-correcte) | property tests, a fake `claude` |
-| Nothing leaves the machine without an explicit action (export) | [C10](docs/spec.md#7-comportements) | no external resource in the UI or in exports |
+| Nothing leaves the machine without an explicit action (export, or copy to the clipboard) | [C10](docs/spec.md#7-comportements) | no external resource in the UI or in exports |
 
 Every rule has a **buggy variant** in the tests. If the test does not catch it, the test is considered broken.
 
@@ -26,7 +26,7 @@ have had serious vulnerabilities for exactly this reason: a web page open in the
 ## Out of scope
 
 - **Secrets inside sessions** stay readable by anyone using the user's desktop session. The app does not hide them; it does not send them anywhere either.
-- **Exports**: by default an export only contains the conversation. With "technical details", it contains the content of the files and commands Claude read. The user is warned before saving.
+- **Exports and copies**: by default an export only contains the conversation, and its header names the project folder, not its full path. With "technical details", it contains the content of the files and commands Claude read. The user is warned before saving or copying.
 - **An attacker who already has the user's rights** can read the sessions without going through the app.
 
 ## Supported versions

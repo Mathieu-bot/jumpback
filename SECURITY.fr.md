@@ -10,7 +10,7 @@
 | Aucun port réseau n'est ouvert | [R2](docs/spec.md#r2--aucun-port-réseau) | `ss` pendant un parcours complet |
 | Le contenu d'une session ne s'exécute jamais dans la fenêtre | [R3](docs/spec.md#r3--le-contenu-ne-sexécute-jamais) | fuzzing, corpus d'injections, aucune API HTML dangereuse dans l'interface |
 | Une reprise ne lance que `claude --resume <id>`, l'identifiant étant passé en argument | [R4](docs/spec.md#r4--reprise-correcte) | tests de propriétés, faux `claude` |
-| Rien ne sort de la machine sans une action explicite (export) | [C10](docs/spec.md#7-comportements) | aucune ressource externe dans l'interface ni dans les exports |
+| Rien ne sort de la machine sans une action explicite (export, ou copie dans le presse-papiers) | [C10](docs/spec.md#7-comportements) | aucune ressource externe dans l'interface ni dans les exports |
 
 Chaque règle a une **variante boguée** dans les tests. Si le test ne l'attrape pas, il est considéré comme cassé.
 
@@ -24,7 +24,7 @@ ont déjà eu des failles graves pour cette raison : une page web ouverte dans l
 ## Ce qui est hors de portée
 
 - **Les secrets présents dans les sessions** restent lisibles par quiconque utilise la session graphique de l'utilisateur. L'application ne les masque pas : elle ne les fait pas sortir.
-- **L'export** : par défaut, il ne contient que la conversation. Avec « détails techniques », il contient le contenu des fichiers et des commandes que Claude a lus. L'utilisateur en est averti avant d'enregistrer.
+- **L'export et la copie** : par défaut, ils ne contiennent que la conversation, et l'en-tête nomme le dossier du projet, pas son chemin complet. Avec « détails techniques », ils contiennent le contenu des fichiers et des commandes que Claude a lus. L'utilisateur en est averti avant d'enregistrer ou de copier.
 - **Un attaquant qui a déjà les droits de l'utilisateur** peut lire les sessions sans passer par l'application.
 
 ## Versions supportées

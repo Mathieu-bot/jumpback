@@ -37,7 +37,7 @@ make check    # tests, propriétés, contrôles statiques (imports du cœur, API
 ## Publier une version
 
 1. Dans une pull request, mettez la nouvelle `version` dans `pyproject.toml`, puis fusionnez-la.
-2. Étiquetez main avec cette version et poussez l'étiquette : `git tag v0.1.2 && git push origin v0.1.2`.
+2. Étiquetez main avec cette version et poussez l'étiquette : `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. Le [workflow de publication](.github/workflows/release.yml) fait le reste : il construit `jumpback.deb` ([packaging/build-deb.sh](packaging/build-deb.sh)), l'installe et le lance sur Debian 12, Ubuntu 22.04 et Ubuntu 24.04, puis publie la version avec le .deb en pièce jointe.
    - Les notes commencent par la section d'installation de [packaging/release-notes.md](packaging/release-notes.md), suivie de la liste des pull requests fusionnées.
    - Pour mettre en avant les nouveautés, modifiez la version sur GitHub ensuite.

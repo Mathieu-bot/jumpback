@@ -130,8 +130,8 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.fr.md](SECURITY.fr.m
 | Pour… | Lire |
 |---|---|
 | comprendre ce que fait l'application et pourquoi | [docs/spec.md](docs/spec.md) |
-| comprendre le code | [docs/architecture.md](docs/architecture.md), [docs/decisions/](docs/decisions/) |
+| comprendre le code | [docs/architecture.fr.md](docs/architecture.fr.md), [docs/decisions/](docs/decisions/) |
 | connaître les mesures (mémoire, vitesse) | [docs/mesures.md](docs/mesures.md) |
-| réparer après une mise à jour de Claude Code | [docs/claude-code-format.md](docs/claude-code-format.md) |
+| réparer après une mise à jour de Claude Code | [docs/claude-code-format.fr.md](docs/claude-code-format.fr.md) |
 | signaler une faille | [SECURITY.fr.md](SECURITY.fr.md) |
 | contribuer | [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) |

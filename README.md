@@ -127,7 +127,7 @@ The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs
 
 ## Documentation
 
-The design documents (spec, architecture, decisions, measurements, format notes) are written in French.
+The architecture and the Claude Code format notes are in English and French; the spec, the decisions and the measurements are in French.
 
 | To… | Read |
 |---|---|

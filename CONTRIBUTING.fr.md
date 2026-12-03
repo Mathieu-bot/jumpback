@@ -10,7 +10,7 @@ Une PR qui change un comportement sans toucher la spécification sera renvoyée 
 **On peut contribuer sans écrire de code :**
 - contester un choix (A1 à A19) dans une issue ;
 - tester l'application sur sa distribution, son bureau et son terminal, puis compléter la matrice de compatibilité du README ;
-- signaler une version de Claude Code dont le format a changé ([docs/claude-code-format.md](docs/claude-code-format.md)) ;
+- signaler une version de Claude Code dont le format a changé ([docs/claude-code-format.fr.md](docs/claude-code-format.fr.md)) ;
 - trouver une règle dont le test ne vérifie pas ce que dit la règle.
 
 ## Ce qu'on attend du code

@@ -336,6 +336,7 @@ async function showSession(key, targetUuid) {
   $("r-title").textContent = s.title;
   fillMeta(s);
   updateResumeLabel();
+  fillDestination(key, req);
   const fav = $("b-fav");
   fav.setAttribute("aria-pressed", String(s.favorite));
   fav.setAttribute("aria-label", t(s.favorite ? "action.unfavorite" : "action.favorite"));
@@ -384,6 +385,17 @@ function fillMeta(s) {
     if (prs.length > 1) sp.appendChild(document.createTextNode("+" + (prs.length - 1)));
     meta.appendChild(sp);
   }
+}
+
+// Says where Enter will take the user before they press it: terminal and account.
+async function fillDestination(key, req) {
+  const dest = $("r-dest");
+  dest.textContent = "";
+  const opts = await S.api.resume_options(key).catch(() => null);   // only a hint: fail quietly
+  if (!opts || req !== S.req) return;
+  const term = (opts.terminals.find((x) => x.id === opts.terminal) || {}).name;
+  const conf = (opts.configs.find((c) => c.path === opts.config) || {}).label;
+  dest.textContent = [term, S.ov.multi_account ? conf : null].filter(Boolean).join(" · ");
 }
 
 function updateResumeLabel() {

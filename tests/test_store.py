@@ -30,3 +30,26 @@ def test_export_refused_inside_a_config(tmp_path):  # R1
     assert not store.write_export(str(cfg / "projects" / "x.html"), "x", [str(cfg)])
     assert not (cfg / "projects" / "x.html").exists()
     assert store.write_export(str(tmp_path / "out.html"), "ok", [str(cfg)])
+
+
+def test_menu_entry_starts_the_exact_command(tmp_path):
+    import pytest
+    gi = pytest.importorskip("gi")
+    gi.require_version("Gio", "2.0")
+    from gi.repository import Gio, GLib
+    argv = [str(tmp_path / "my env $HOME" / "bin" / "python"), "-m", "jumpback"]     # spaces, $, accents survive
+    argv[0] = argv[0].replace("env", "énv")
+    os.makedirs(os.path.dirname(argv[0]))
+    open(argv[0], "w").close()
+    os.chmod(argv[0], 0o755)                                                     # Gio skips missing programs
+    path = store.install_desktop_entry(str(tmp_path), argv, "<svg/>")
+    info = Gio.DesktopAppInfo.new_from_filename(path)
+    assert info.get_name() == "Jumpback" and info.get_icon().to_string() == "jumpback"
+    assert GLib.shell_parse_argv(info.get_commandline())[1] == argv
+    assert (tmp_path / "icons" / "hicolor" / "scalable" / "apps" / "jumpback.svg").read_text() == "<svg/>"
+
+
+def test_menu_entry_escapes_twice_as_the_specification_asks(tmp_path):
+    # Exec quoting (\" inside quotes), then string escaping of the value (every \ doubled).
+    path = store.install_desktop_entry(str(tmp_path), ['/x "y"\\z/python', "-m", "jumpback"], "<svg/>")
+    assert r'Exec="/x \\"y\\"\\\\z/python" -m jumpback' in open(path).read().splitlines()

@@ -8,7 +8,7 @@ Sommaire : [1. Le problème](#1-le-problème) · [2. Pour qui](#2-pour-qui) · [
 [6. Règles critiques](#6-règles-critiques-formules) · [7. Comportements](#7-comportements) ·
 [8. Mesures de réussite](#8-mesures-de-réussite)
 
-Voir aussi : [architecture](architecture.md) · [format de Claude Code](claude-code-format.md) ·
+Voir aussi : [architecture](architecture.fr.md) · [format de Claude Code](claude-code-format.fr.md) ·
 [sécurité](../SECURITY.fr.md) · [décisions](decisions/)
 
 ---
@@ -156,7 +156,7 @@ Seules les règles dont l'échec coûte des données, la sécurité ou la confia
 Chacune a sa **traduction** (où le code l'implémente), son **test**, et une **variante boguée** que le test doit attraper.
 Si le test ne l'attrape pas, il est creux.
 
-Notations (détails dans [claude-code-format.md](claude-code-format.md)) :
+Notations (détails dans [claude-code-format.fr.md](claude-code-format.fr.md)) :
 
 | Notation | Sens |
 |---|---|

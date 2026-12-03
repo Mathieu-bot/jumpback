@@ -1,82 +1,88 @@
 # Architecture
 
-Un seul processus, deux couches : **un cœur pur** qui calcule et **une coque** qui agit sur la machine.
+**English** · [Français](architecture.fr.md)
+
+One process, two layers: **a pure core** that computes and **a shell** that acts on the machine.
+Rule and requirement IDs (R2, C10…) refer to the [spec](spec.md) (in French).
 
 ```
-┌──────────────── fenêtre (pywebview + WebKitGTK) ────────────────┐
-│  ui/  HTML · CSS · JS, sans framework, polices du système        │
-│   index.html  la page et sa CSP     i18n.js  textes EN / FR      │
-│   render.js   conversation → DOM, createElement/textContent (R3) │
-│   app.js      liste, arbre, clavier, dialogues, suivi en direct  │
+┌───────────────── window (pywebview + WebKitGTK) ────────────────┐
+│  ui/  HTML · CSS · JS, no framework, system fonts               │
+│   index.html  the page and its CSP    i18n.js  EN / FR strings  │
+│   render.js   conversation → DOM, createElement/textContent (R3)│
+│   app.js      list, tree, keyboard, dialogs, live updates       │
 └───────────────▲──────────────────────────────┬──────────────────┘
-                │ données (JSON)               │ appels du pont natif, sans HTTP (R2)
+                │ data (JSON)                  │ native bridge calls, no HTTP (R2)
 ┌───────────────┴──────────────────────────────▼──────────────────┐
-│  shell/ : la coque, seul endroit qui touche la machine           │
-│   bridge.py      API de l'interface, identifiants seulement ;    │
-│                  relit les sessions ouvertes toutes les 2 s (C16) │
-│   files.py       découverte des configs, lecture "rb" (R1, C1)   │
-│   index.py       cache SQLite FTS5 dans $XDG_CACHE_HOME (C8, C9) │
-│   processes.py   registre sessions/*.json + /proc (R5)           │
-│   terminals.py   applications .desktop (C4)                      │
-│   launcher.py    seul appel à subprocess (R4)                    │
-│   focus.py       une stratégie par environnement (C5)            │
-│   store.py       préférences ($XDG_CONFIG_HOME), favoris et notes │
-│                  ($XDG_DATA_HOME, A18), exports : écriture atomique │
-│   instance.py    instance unique : fichier pid + SIGUSR2 (A19)   │
+│  shell/: the only place that touches the machine                │
+│   bridge.py      the UI's API, identifiers only;                │
+│                  rereads open sessions every 2 s (C16)          │
+│   files.py       finds configurations, reads with "rb" (R1, C1) │
+│   index.py       SQLite FTS5 cache in $XDG_CACHE_HOME (C8, C9)  │
+│   processes.py   sessions/*.json registry + /proc (R5)          │
+│   terminals.py   .desktop applications (C4)                     │
+│   launcher.py    the only call to subprocess (R4)               │
+│   focus.py       one strategy per environment (C5)              │
+│   store.py       preferences ($XDG_CONFIG_HOME), favorites and  │
+│                  notes ($XDG_DATA_HOME, A18), exports;          │
+│                  every write is atomic                          │
+│   instance.py    single instance: pid file + SIGUSR2 (A19)      │
 └───────────────┬─────────────────────────────────────────────────┘
-                │ valeurs figées
+                │ frozen values
 ┌───────────────▼─────────────────────────────────────────────────┐
-│  core/ : le cœur, pur (aucun accès disque, processus ni réseau)  │
-│   records.py   une ligne JSONL → un enregistrement typé (C7)     │
-│   session.py   enregistrements → Session (projet, comptes, titre) │
-│   thread.py    fil principal, branches, compactions (A16)        │
-│   details.py   fiche : modèles, coût, fichiers, suite (C15)      │
-│   state.py     « en cours » / « attend ta réponse » (A17)        │
-│   highlight.py code → jetons colorés (C14)                       │
-│   tree.py      sessions → arbre de projets (C2, C3, R6)          │
-│   resume.py    → Lancement(argv) ou Refus(raison) (R4, R5)       │
-│   terminal_syntax.py  table des syntaxes de lancement (C4)       │
-│   nodes.py     nœuds d'affichage et leur liste blanche (R3)      │
-│   markdown.py  Markdown → arbre de nœuds sur liste blanche (R3)  │
-│   export.py    session → HTML autonome / Markdown (C10)          │
+│  core/: the pure core (no disk, process or network access)      │
+│   records.py   one JSONL line → a typed record (C7)             │
+│   session.py   records → Session (project, accounts, title)     │
+│   thread.py    main thread, branches, compactions (A16)         │
+│   details.py   card: models, cost, files, continuation (C15)    │
+│   state.py     "Working" / "Waiting for you" (A17)              │
+│   highlight.py code → colored tokens (C14)                      │
+│   tree.py      sessions → project tree (C2, C3, R6)             │
+│   resume.py    → Launch(argv) or Refusal(reason) (R4, R5)       │
+│   terminal_syntax.py  table of launch syntaxes (C4)             │
+│   nodes.py     display nodes and their allowlist (R3)           │
+│   markdown.py  Markdown → node tree, allowlist only (R3)        │
+│   export.py    session → standalone HTML / Markdown (C10)       │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-## Les règles de structure
+## Structure rules
 
-1. **`core/` n'importe rien de `shell/`**, ni `os`, `subprocess`, `socket`, `sqlite3`, `pathlib.Path.open`. Un test lit les imports et échoue sinon.
-   Ce que fait le cœur est donc entièrement testable avec des données en mémoire, sans machine réelle.
-2. **Les valeurs du cœur sont figées** (`@dataclass(frozen=True)`, tuples). L'interface les affiche, elle ne les modifie pas.
-3. **Les erreurs se traitent aux frontières.** Le cœur renvoie `Illisible`, `Ignoré` ou `Refus(raison)` au lieu de lever une exception. La coque transforme les échecs de la machine (fichier disparu, terminal absent) en valeurs du même genre.
-4. **Un seul endroit par effet** : une seule lecture des fichiers de Claude Code, un seul lancement de processus, une seule écriture (cache et préférences).
-5. **Le pont n'accepte que des identifiants** (session, compte, terminal) qui doivent exister dans l'index. Jamais un chemin ni une commande venus de l'interface.
+1. **`core/` imports nothing from `shell/`**, nor any module that touches the machine (`os`, `subprocess`, `socket`, `sqlite3`, `pathlib`, `io`, `webview`…), and never calls `open()`. A test reads the imports and fails otherwise ([tests/test_structure.py](../tests/test_structure.py)).
+   Everything the core does can therefore be tested with in-memory data, without a real machine.
+2. **Core values are frozen** (`@dataclass(frozen=True)`, tuples). The UI shows them; it never changes them.
+3. **Errors are handled at the edges.** The core returns `Unreadable`, `Ignored` or `Refusal(reason)` instead of raising. The shell turns machine failures (a file gone, a missing terminal) into values of the same kind.
+4. **One place per side effect**: one reader of Claude Code's files, one process launcher, one writer (cache and preferences).
+5. **The bridge only accepts identifiers** (session, account, terminal) that must exist in the index. Never a path or a command coming from the UI.
 
-## Les données
+## Data
 
-| Donnée | Source de vérité | Chez nous | Si elle est perdue |
+| Data | Source of truth | Stored by Jumpback | If it is lost |
 |---|---|---|---|
-| Sessions | fichiers de Claude Code (lecture seule) | — | — |
-| Index de recherche | dérivé des sessions | `$XDG_CACHE_HOME/<app>/index.sqlite` | reconstruit au lancement suivant |
-| Préférences (dernier terminal, langue, thème, notifications, configurations ajoutées) | l'utilisateur | `$XDG_CONFIG_HOME/<app>/settings.json` | valeurs par défaut |
-| Favoris et notes | l'utilisateur | `$XDG_DATA_HOME/<app>/userdata.json` | **perdus** : c'est la seule donnée qu'on ne peut pas reconstruire, d'où l'écriture atomique |
+| Sessions | Claude Code's files (read-only) | — | — |
+| Search index | derived from the sessions | `$XDG_CACHE_HOME/<app>/index.sqlite` | rebuilt at the next start |
+| Preferences (last terminal, language, theme, notifications, added configurations) | the user | `$XDG_CONFIG_HOME/<app>/settings.json` | defaults |
+| Favorites and notes | the user | `$XDG_DATA_HOME/<app>/userdata.json` | **lost**: the only data that cannot be rebuilt, hence the atomic write |
 
-L'index n'est jamais une source de vérité : on peut le supprimer à tout moment.
+The index is never a source of truth: it can be deleted at any time.
 
-## Ce qui peut échouer, et ce qui marche encore
+## What can fail, and what still works
 
-| Échec | Ce que voit l'utilisateur |
+| Failure | What the user sees |
 |---|---|
-| Nouveau format de Claude Code | les sessions s'affichent avec un bandeau « N lignes non reconnues, Claude Code vX non testé » |
-| Index corrompu | il est reconstruit ; rien n'est perdu |
-| Terminal qui ne se lance pas | la commande de reprise à copier |
-| Dossier du projet supprimé | reprise refusée, avec la raison ; relecture toujours possible |
-| Impossible d'aller sur une session ouverte | « ouverte dans X, dossier Y, depuis Z » |
+| New Claude Code format | sessions still show; unknown record types are skipped, and the details card says "N lines could not be read" |
+| Corrupted index | it is rebuilt; nothing is lost |
+| Terminal does not start | the resume command, ready to copy |
+| Project folder deleted | resume refused, with the reason; rereading still works |
+| Cannot switch to an already open session | "Already open in X, folder Y" |
 
-## Les décisions
+## Decisions
 
-| # | Décision | Statut |
+The decision records are in French.
+
+| # | Decision | Status |
 |---|---|---|
-| [001](decisions/001-application-desktop-sans-port.md) | Application desktop, aucun port réseau | acceptée (prototype du 2026-12-03) |
-| [002](decisions/002-coeur-pur-coque-fine.md) | Cœur pur, coque fine | acceptée |
-| [003](decisions/003-dependances.md) | Trois dépendances, pas plus | acceptée |
-| [004](decisions/004-distribution-paquet-deb.md) | Distribuer un paquet .deb | acceptée (version 0.1.1) |
+| [001](decisions/001-application-desktop-sans-port.md) | Desktop app, no network port | accepted (prototype of 2026-12-03) |
+| [002](decisions/002-coeur-pur-coque-fine.md) | Pure core, thin shell | accepted |
+| [003](decisions/003-dependances.md) | Three dependencies, no more | accepted |
+| [004](decisions/004-distribution-paquet-deb.md) | Ship a .deb package | accepted (version 0.1.1) |

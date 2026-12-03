@@ -140,7 +140,10 @@ function renderTool(block, ctx, ref) {
 }
 
 function agentToggle(agentId, ctx) {
-  const box = el("div");
+  // Each subagent gets one of four lane colours, stable for its id.
+  let h = 0;
+  for (const ch of String(agentId)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const box = el("div", "agent-box lane" + (h % 4));
   const button = el("button", "linkish", t("agent.open"));
   button.type = "button";
   button.setAttribute("aria-expanded", "false");

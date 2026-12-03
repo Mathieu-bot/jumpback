@@ -98,7 +98,7 @@ function sessionRow(s, extra) {
     sub.appendChild(dot);
   }
   const state = S.open[s.id];
-  if (state) sub.appendChild(el("span", "live " + state, t("state." + state)));
+  if (state) { row.classList.add("is-open"); sub.appendChild(el("span", "live " + state, t("state." + state))); }
   if (s.favorite) sub.appendChild(el("span", "star", "★"));
   if (extra && extra.path) sub.appendChild(el("span", "path", shortPath(s.project)));
   else if (s.branch) sub.appendChild(el("span", "path", s.branch));
@@ -364,21 +364,21 @@ async function showSession(key, targetUuid) {
 function fillMeta(s) {
   const meta = $("r-meta");
   meta.replaceChildren();
-  const add = (text, node) => { const sp = el("span", "", text); if (node) sp.prepend(node); meta.appendChild(sp); };
+  const add = (text, node, cls = "") => { const sp = el("span", cls, text); if (node) sp.prepend(node); meta.appendChild(sp); };
   add(shortPath(s.project));
   add(relTime(s.ended));
-  if (s.branch) add(s.branch);
+  if (s.branch) add(s.branch, null, "ref branch");
   if (S.ov.multi_account && s.account) {
     const dot = el("span", "dot");
     dot.style.background = accountColor(s.account);
-    add(accountLabel(s.account), dot);
+    add(accountLabel(s.account), dot, "ref");
   }
   const state = S.open[s.id];
   if (state) { const sp = el("span", "live " + state, t("state." + state)); meta.appendChild(sp); }
   const prs = s.prs.filter((p) => SAFE_HREF.test(p.url));   // the core filters too (R3)
   const pr = prs[prs.length - 1];   // the latest; the card lists them all
   if (pr) {
-    const sp = el("span");
+    const sp = el("span", "ref");
     const a = el("a", "", "PR #" + (pr.number || "?"));
     a.href = pr.url;
     sp.appendChild(a);

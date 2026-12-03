@@ -117,3 +117,29 @@ def load_userdata(path: str) -> dict:
     notes = {k: v for k, v in data.get("notes", {}).items() if isinstance(k, str) and isinstance(v, str)} \
         if isinstance(data.get("notes"), dict) else {}
     return {"favorites": favorites, "notes": notes}
+
+
+# ---------- menu entry (freedesktop) ----------
+
+def _exec_arg(arg: str) -> str:
+    """Desktop Entry Exec quoting: reserved characters need double quotes, with " ` $ \\ escaped inside."""
+    arg = arg.replace("%", "%%")
+    if arg and not any(c in arg for c in ' \t\n"\'\\><~|&;$*?#()`'):
+        return arg
+    return '"' + "".join("\\" + c if c in '"`$\\' else c for c in arg) + '"'
+
+
+def install_desktop_entry(data_home: str, argv: list[str], icon_svg: str) -> str:
+    """Put the app in the applications menu so it starts without a terminal. Returns the entry's path."""
+    write_text(os.path.join(data_home, "icons", "hicolor", "scalable", "apps", f"{APP_ID}.svg"), icon_svg)
+    # The key's value is itself an escaped string: every backslash of the Exec quoting is doubled.
+    exec_line = " ".join(_exec_arg(a) for a in argv).replace("\\", "\\\\")
+    path = os.path.join(data_home, "applications", f"{APP_ID}.desktop")
+    write_text(path, "\n".join([
+        "[Desktop Entry]", "Type=Application", "Name=Jumpback",
+        "GenericName=Claude Code history", "GenericName[fr]=Historique Claude Code",
+        "Comment=Find, reread and resume your Claude Code sessions",
+        "Comment[fr]=Retrouver, relire et reprendre tes sessions Claude Code",
+        f"Exec={exec_line}", f"Icon={APP_ID}", "Terminal=false", "StartupNotify=false", f"StartupWMClass={APP_ID}",
+        "Categories=Development;", "Keywords=claude;history;session;resume;historique;reprendre;", ""]))
+    return path

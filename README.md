@@ -37,8 +37,12 @@ Puis, depuis le dossier du projet :
 ```sh
 python3 -m venv --system-site-packages .venv   # --system-site-packages : pour voir GTK et WebKit du système
 .venv/bin/pip install .
-.venv/bin/jumpback
+.venv/bin/jumpback --install-desktop           # une seule fois : ajoute Jumpback au menu des applications
 ```
+
+Ensuite, Jumpback se lance depuis le menu des applications, comme n'importe quelle application.
+Pour retrouver la fenêtre déjà ouverte, relancez-la : elle revient au premier plan au lieu de s'ouvrir deux fois.
+Un raccourci clavier du bureau vers Jumpback en fait donc un raccourci global.
 
 Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que sa fenêtre est fermée.
 

@@ -2,7 +2,7 @@
 name = "jumpback"
 version = "0.1.0"
 description = "Search your Claude Code history and jump back into any session on Linux."
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = {text = "MIT"}   # table form: setuptools before 77 (Debian 12) rejects the plain string
 dependencies = ["pywebview>=5", "markdown-it-py>=2", "Pygments>=2.14"]
 

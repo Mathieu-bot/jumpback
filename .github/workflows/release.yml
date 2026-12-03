@@ -1,0 +1,79 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  pull_request:   # build and install-test only; publishing needs a tag
+    paths: ["packaging/**", ".github/workflows/release.yml", "pyproject.toml"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and attach the .deb to (e.g. v0.1.1)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sh packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb
+          path: dist/jumpback.deb
+
+  # Install the .deb the way a user would, then start the app on a virtual display.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ["debian:12", "ubuntu:22.04", "ubuntu:24.04"]
+    container: ${{ matrix.image }}
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+      - run: apt-get update -q && apt-get install -y -q ./jumpback.deb desktop-file-utils xvfb xauth
+      - run: desktop-file-validate /usr/share/applications/jumpback.desktop
+      - name: start the app for 15 seconds
+        run: |
+          mkdir -m 700 /tmp/run
+          set +e
+          XDG_RUNTIME_DIR=/tmp/run timeout 15 xvfb-run -a jumpback
+          code=$?
+          echo "exit code $code (124 = still running when stopped)"
+          test "$code" = 124
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deb
+      - run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" jumpback.deb --clobber
+          else
+            gh release create "$TAG" jumpback.deb --title "Jumpback ${TAG#v}" --generate-notes --latest
+          fi

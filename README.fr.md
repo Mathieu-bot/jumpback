@@ -6,6 +6,8 @@
 
 **Cherchez dans votre historique Claude Code. Revenez dans n'importe quelle session en un instant.**
 
+[**Télécharger pour Debian / Ubuntu**](https://github.com/Mathieu-bot/jumpback/releases/latest/download/jumpback.deb) · [Site web](https://mathieu-bot.github.io/jumpback/)
+
 Tapez quelques mots, lisez la conversation, appuyez sur `Entrée` : vous êtes de retour dans la session,
 dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serveur.
 
@@ -35,7 +37,18 @@ Plusieurs comptes (`CLAUDE_CONFIG_DIR`) ? Ils sont tous dans le même arbre. Un 
 
 ## Installer
 
-Il faut Python 3.11 ou plus récent et WebKitGTK. Sur Debian ou Ubuntu :
+Sur **Debian 12, Ubuntu 22.04 ou plus récent, Linux Mint et Pop!_OS** : téléchargez [jumpback.deb](https://github.com/Mathieu-bot/jumpback/releases/latest/download/jumpback.deb), puis
+
+```sh
+sudo apt install ~/Téléchargements/jumpback.deb
+```
+
+apt installe GTK et WebKit s'ils manquent, et Jumpback apparaît dans le menu des applications.
+Pour le retirer : `sudo apt remove jumpback`.
+
+### Depuis les sources (autres distributions)
+
+Il faut Python 3.10 ou plus récent et WebKitGTK 4.1. Sur Debian ou Ubuntu :
 
 ```sh
 sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1

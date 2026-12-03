@@ -88,9 +88,10 @@ No service runs in the background: the app does nothing while its window is clos
 - a **web page** that opens in any browser and loads nothing from the internet, or **Markdown**, to paste into an issue or a document;
 - by default, **the conversation only**: your messages and Claude's answers;
 - with **Include technical details**, it also holds Claude's reasoning, the tool calls and their output, the subagents and the abandoned branches. These contain the content of the files and commands Claude read, so check before sharing;
-- a preview shows what the file will contain before you choose where to save it.
+- a preview shows what the file will contain before you choose where to save it;
+- **Copy as Markdown** puts the same Markdown in the clipboard, to paste straight into an issue or a chat.
 
-The file starts with the session's title, its project folder and its date. Nothing is uploaded anywhere: you decide who gets the file.
+The file starts with the session's title, the name of its project folder (never the full path, which would reveal your user name) and its date. Nothing is uploaded anywhere: you decide who gets it.
 
 ## What is guaranteed
 

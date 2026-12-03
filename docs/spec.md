@@ -68,7 +68,7 @@ Une seule version complète, la **1.0**. Rien n'est remis à « plus tard » sau
 
 ### Garder et partager
 - favoris et notes personnelles, stockés chez nous (A18) ;
-- export en HTML autonome ou en Markdown (A12, C10).
+- export en HTML autonome ou en Markdown, ou copie en Markdown dans le presse-papiers (A12, C10).
 
 ### Partout
 - clavier complet, lecteurs d'écran, thème clair/sombre du système ou choisi, anglais et français ;
@@ -110,7 +110,7 @@ Chaque exigence passe trois questions, dans l'ordre :
 | E13 | Le lecteur ne plante sur aucune ligne | oui | non | confiance | tests + fuzzing | C7 |
 | E14 | Recherche plein texte | oui | SQLite FTS5 | confort | brique + oracle naïf | C8 |
 | E15 | Une nouvelle session apparaît d'elle-même | oui | non | confort | tests | C9 |
-| E16 | Exporter une conversation en un fichier | oui, après un choix | non | **données** (contenu partagé) | tests | C10 |
+| E16 | Exporter une conversation en un fichier, ou la copier en Markdown | oui, après un choix | non | **données** (contenu partagé) | tests | C10 |
 | E17 | Rapide et léger | **non** → objectif chiffré | non | confort | mesure | section 8 |
 | E18 | Toute distribution Linux, X11 et Wayland | oui | non | confiance | matrice de compatibilité | README |
 | E19 | Belle interface, lisible | **non** | non | confort | relecture humaine | — |
@@ -141,7 +141,7 @@ Chaque exigence passe trois questions, dans l'ordre :
 | A9 | Que se passe-t-il quand Claude se termine dans le terminal ouvert ? | Le terminal **reste ouvert** sur le shell de l'utilisateur, dans le dossier du projet, **avec le même compte** | On peut continuer à travailler, ou relancer `claude`, sans rouvrir |
 | A10 | Un seul compte ? | **Aucune** mention de compte dans l'interface | P1 ne voit rien qui ne le concerne pas |
 | A11 | Même `sessionId` dans deux fichiers **différents** (copie, pas lien) ? | Les deux sont affichés, marqués « doublon » | Rien n'est caché ni choisi à la place de l'utilisateur |
-| A12 | Que contient un export ? | Par défaut **la conversation seulement** (messages et réponses). Case « inclure les détails techniques » (sorties d'outils, sous-agents) avec l'avertissement : « contient le contenu des fichiers et des commandes que Claude a lus » | Le contenu par défaut est celui dont l'utilisateur est conscient. Pas de détecteur de secrets : il ne trouverait jamais tout et rassurerait à tort |
+| A12 | Que contient un export ? | Par défaut **la conversation seulement** (messages et réponses). Case « inclure les détails techniques » (sorties d'outils, sous-agents) avec l'avertissement : « contient le contenu des fichiers et des commandes que Claude a lus » | Le contenu par défaut est celui dont l'utilisateur est conscient. Pas de détecteur de secrets : il ne trouverait jamais tout et rassurerait à tort. L'en-tête ne donne que le **nom** du dossier du projet, jamais son chemin complet : il révélerait le nom d'utilisateur et l'arborescence de la machine |
 | A13 | Langue | Code et documentation publique en anglais ; interface en anglais et en français | Utilisable hors francophonie |
 | A14 | Que fait la sélection, que fait `Entrée` ? | **Sélectionner** un résultat (flèches, clic) affiche la conversation, rien d'autre. **`Entrée`** ou le bouton « Reprendre » ramène dans la session : passage sur la session si elle est ouverte (C5), sinon reprise (R4) | Relire ne coûte rien et ne lance jamais de terminal par erreur |
 | A15 | Qu'est-ce que la recherche couvre ? | Les messages de l'utilisateur et de Claude, les titres, et le résumé d'une ligne de chaque appel d'outil (commande, fichier). **Pas** les sorties d'outils ni les raisonnements | Index petit et rapide ; on retrouve ce qui a été **dit**. Les sorties d'outils contiennent surtout du bruit et des secrets |
@@ -258,7 +258,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 | C7 | Toute ligne donne un message, « ignorée » (type inconnu) ou « illisible » ; les deux derniers cas sont comptés et affichés | fuzzing |
 | C8 | Recherche insensible à la casse et aux accents | oracle de sous-chaîne naïf ; écarts de tokenisation listés |
 | C9 | Un fichier dont la date ou la taille a changé est réindexé ; l'arbre est revérifié toutes les 10 s et à chaque retour sur la fenêtre | ajout, croissance, suppression |
-| C10 | Export : choix A12, aperçu avant enregistrement, fichier HTML autonome (sans ressource externe) ou Markdown | contrôle « aucune URL externe » dans l'HTML produit |
+| C10 | Export : choix A12, aperçu avant enregistrement, fichier HTML autonome (sans ressource externe) ou Markdown ; « Copier en Markdown » met dans le presse-papiers exactement le Markdown que l'export enregistrerait | contrôle « aucune URL externe » dans l'HTML produit ; le texte copié est celui du fichier Markdown ; aucun chemin complet dans l'en-tête |
 | C11 | Tout est faisable au clavier ; l'arbre utilise les rôles `tree`/`treeitem` | parcours clavier + lecteur d'écran (Orca) |
 | C12 | À l'ouverture, la recherche a le focus ; les résultats se mettent à jour à chaque frappe ; `Entrée` applique A14 au résultat sélectionné | parcours clavier chronométré |
 | C13 | Fil principal et branches selon A16 ; une compaction est affichée comme un séparateur « conversation résumée ici » | sessions réelles anonymisées, branches et compactions construites |

@@ -166,3 +166,11 @@ def test_export_preview_shows_what_the_file_will_hold(home):  # C10, A12
     assert "done" in plain["text"] and '"file_path"' not in plain["text"] and not plain["truncated"]
     assert '"file_path"' in technical["text"] and technical["size"] > plain["size"]
     assert b.export_preview("nope", False) is None and b.export_preview(key, "yes") is None
+
+
+def test_copy_as_markdown_is_the_markdown_export(home):  # C10
+    b = make(home)
+    key = b.overview()["sessions"][0]["key"]
+    assert b.export_markdown(key, False) == b._export_text(key, "md", False, None, "en")
+    assert '"file_path"' in b.export_markdown(key, True)
+    assert b.export_markdown("nope", False) is None and b.export_markdown(key, "yes") is None

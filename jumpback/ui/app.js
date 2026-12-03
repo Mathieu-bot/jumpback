@@ -663,6 +663,13 @@ $("b-export").addEventListener("click", () => {
 });
 $("export-tech").addEventListener("change", () => { $("export-warning").hidden = !$("export-tech").checked; updatePreview(); });
 $("export-cancel").addEventListener("click", () => $("export-dialog").close());
+$("export-copy").addEventListener("click", async () => {   // C10: the same Markdown as the file
+  const text = await S.api.export_markdown(S.shown, $("export-tech").checked, exportLabels());
+  if (text === null) return;
+  const ok = await copyText(text);
+  $("export-dialog").close();
+  toast(t(ok ? "export.copied" : "export.copy_failed"));
+});
 $("export-form").addEventListener("submit", async () => {
   const fmt = new FormData($("export-form")).get("fmt");
   const r = await S.api.export(S.shown, fmt, $("export-tech").checked, exportLabels(), LANG);

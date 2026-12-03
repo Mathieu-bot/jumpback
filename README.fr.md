@@ -88,9 +88,10 @@ Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que s
 - une **page web** qui s'ouvre dans n'importe quel navigateur et ne charge rien depuis internet, ou du **Markdown**, à coller dans une issue ou un document ;
 - par défaut, **la conversation seulement** : vos messages et les réponses de Claude ;
 - avec **Inclure les détails techniques**, il contient aussi les raisonnements de Claude, les appels d'outils et leurs sorties, les sous-agents et les branches abandonnées. Ils contiennent le contenu des fichiers et des commandes que Claude a lus : vérifiez avant de partager ;
-- un aperçu montre ce que contiendra le fichier avant de choisir où l'enregistrer.
+- un aperçu montre ce que contiendra le fichier avant de choisir où l'enregistrer ;
+- **Copier en Markdown** met le même Markdown dans le presse-papiers, à coller directement dans une issue ou une discussion.
 
-Le fichier commence par le titre de la session, le dossier du projet et sa date. Rien n'est envoyé nulle part : vous décidez qui reçoit le fichier.
+Le fichier commence par le titre de la session, le nom du dossier du projet (jamais son chemin complet, qui révélerait votre nom d'utilisateur) et sa date. Rien n'est envoyé nulle part : vous décidez qui le reçoit.
 
 ## Ce qui est garanti
 

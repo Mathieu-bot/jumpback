@@ -42,3 +42,9 @@ def test_technical_export_holds_subagents_and_tool_images():  # A12
     assert "> agent <b>says</b> hi" in md_out and "data:image/png;base64,SU1H" in md_out
     for out in (to_html(S, items, agents=agents), to_markdown(S, items, agents=agents)):
         assert "says" not in out and "SU1H" not in out          # the default export stays the conversation only
+
+
+def test_header_names_the_project_folder_not_its_full_path():  # A12
+    s = Session("k", "sid", "/f", "/home/alice/clients/acme", "T", "2026-01-01", None, None, (), (), 1, 0, 0, None)
+    for out in (to_html(s, ITEMS), to_markdown(s, ITEMS)):
+        assert "acme" in out and "/home/alice" not in out and "alice" not in out

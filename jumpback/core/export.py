@@ -26,6 +26,11 @@ img{max-width:100%}.agent{border-left:3px solid #8e8e93;padding-left:1rem}.aband
 @media (prefers-color-scheme:dark){body{background:#1c1c1e;color:#f5f5f7}.user{background:#2c2c2e}pre{background:#2c2c2e}}"""
 
 
+def _folder(project: str | None) -> str:
+    """A12: the project's folder name only; its full path would reveal the user name and the folder tree."""
+    return project.rstrip("/").rsplit("/", 1)[-1] if project else ""
+
+
 def _visible(items: Iterable[Item], technical: bool) -> list[Item]:
     return [i for i in items if technical or not (isinstance(i, Message) and (i.abandoned or i.role == "meta"))]
 
@@ -34,7 +39,7 @@ def _visible(items: Iterable[Item], technical: bool) -> list[Item]:
 
 def to_markdown(session: Session, items: Iterable[Item], technical: bool = False,
                 labels: Mapping[str, str] = LABELS, agents: Agents = {}) -> str:
-    out = [f"# {session.title}", "", f"_{session.project or ''} · {session.started or ''}_", ""]
+    out = [f"# {session.title}", "", f"_{_folder(session.project)} · {session.started or ''}_", ""]
     return "\n".join(out + _md_items(items, technical, labels, agents)).rstrip() + "\n"
 
 
@@ -80,7 +85,7 @@ def to_html(session: Session, items: Iterable[Item], technical: bool = False, la
             labels: Mapping[str, str] = LABELS, agents: Agents = {}) -> str:
     e = html.escape
     body = [f"<h1>{e(session.title)}</h1>",
-            f"<p class=meta>{e(session.project or '')} · {e(session.started or '')}</p>",
+            f"<p class=meta>{e(_folder(session.project))} · {e(session.started or '')}</p>",
             *_html_items(items, technical, labels, agents)]
     return (f"<!doctype html><html lang='{e(lang)}'><head><meta charset=utf-8>"
             f"<meta name=viewport content='width=device-width,initial-scale=1'>"

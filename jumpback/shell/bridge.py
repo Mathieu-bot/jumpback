@@ -427,6 +427,12 @@ class Bridge:
         text = self._export_text(key, "md", technical, labels, "en")
         return {"text": text[:PREVIEW_CHARS], "truncated": len(text) > PREVIEW_CHARS, "size": len(text.encode())}
 
+    def export_markdown(self, key: str, technical: bool, labels: dict | None = None) -> str | None:
+        """C10: the whole Markdown export, for "Copy as Markdown"."""
+        if key not in self._sessions or not isinstance(technical, bool):
+            return None
+        return self._export_text(key, "md", technical, labels, "en")
+
     def export(self, key: str, fmt: str, technical: bool, labels: dict | None = None, lang: str = "en") -> dict:
         if key not in self._sessions or fmt not in ("html", "md") or not isinstance(technical, bool):
             return {"ok": False, "reason": "invalid"}

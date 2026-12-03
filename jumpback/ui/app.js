@@ -137,6 +137,20 @@ function shortPath(p) {
   return p === S.ov.home ? "~" : p.startsWith(S.ov.home + "/") ? "~" + p.slice(S.ov.home.length) : p;
 }
 
+// The favourite mark: the same drawn star as the reader's button, labelled for screen readers.
+function starIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 20 20");
+  svg.setAttribute("class", "star");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", t("filter.favorites"));
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "m10 2.8 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7Z");
+  path.setAttribute("fill", "currentColor");
+  svg.appendChild(path);
+  return svg;
+}
+
 function sessionRow(s, extra) {
   const row = el("div", "session-row");
   row.appendChild(el("span", "title", s.title));
@@ -150,7 +164,7 @@ function sessionRow(s, extra) {
   }
   const state = S.open[s.id];
   if (state) { row.classList.add("is-open"); sub.appendChild(el("span", "live " + state, t("state." + state))); }
-  if (s.favorite) sub.appendChild(el("span", "star", "★"));
+  if (s.favorite) sub.appendChild(starIcon());
   if (extra && extra.path) sub.appendChild(el("span", "path", shortPath(s.project)));
   else if (s.branch) sub.appendChild(el("span", "path", s.branch));
   row.appendChild(sub);

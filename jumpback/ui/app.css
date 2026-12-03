@@ -134,7 +134,7 @@ select, input[type="search"], textarea {
 .live { font-weight: 700; color: var(--accent); }
 .live.waiting { color: var(--l0); }
 .live.waiting::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; background: currentColor; }
-.star { color: var(--a5); }
+.star { width: 12px; height: 12px; flex: none; color: var(--a5); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---------- reader ---------- */

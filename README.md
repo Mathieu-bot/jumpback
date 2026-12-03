@@ -10,7 +10,7 @@ in your terminal, with the right account. On Linux, read-only, with no server.
 > Status: **preview**. Tested on Debian 12 with XFCE (X11); other desktops are waiting for your feedback.
 > Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) (in French).
 
-<!-- Demo GIF here: type, read, Enter, the terminal opens on the session -->
+![Jumpback: a search for “token” finds the session, the conversation reads on the right, Resume takes you back in](docs/images/jumpback.png)
 
 ## Why
 
@@ -20,6 +20,8 @@ Hunting for an old session in the terminal puts you off looking for it at all. T
 2. **Lets you reread**: the conversation shown in a readable form, with **subagents and their exchanges** right where they were called. Rereading never launches anything.
 3. **Takes you back into the session**: with the right account, in the right folder, in the terminal of your choice. If the session is already open, the app goes to it instead of starting a second one.
 4. **Touches nothing**: no Claude Code file is ever modified, no port is opened.
+
+![A subagent forks off the main thread onto its own lane and merges back; an abandoned branch shows as a dotted lane](docs/images/subagents.png)
 
 Several accounts (`CLAUDE_CONFIG_DIR`)? They all live in the same tree. Only one account? You will never hear about it.
 

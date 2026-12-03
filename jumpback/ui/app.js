@@ -176,7 +176,7 @@ function renderResults(list) {
   const hits = (S.results || []).filter((r) => S.byKey.has(r.key) && passes(S.byKey.get(r.key)));
   list.setAttribute("role", "listbox");
   list.setAttribute("aria-label", t("search.label"));
-  $("list-status").textContent = hits.length ? t("list.results", { n: hits.length }) : t("list.noResults", { q: S.query });
+  $("list-status").textContent = hits.length ? t(hits.length === 1 ? "list.result" : "list.results", { n: hits.length }) : t("list.noResults", { q: S.query });
   for (const r of hits) {
     const s = S.byKey.get(r.key);
     const opt = el("div", "result");
@@ -195,7 +195,7 @@ function folderVisible(f) {
 
 function renderTree(list) {
   const total = S.ov.sessions.filter(passes).length;
-  $("list-status").textContent = S.ov.sessions.length ? t("list.results", { n: total }) : t("list.empty");
+  $("list-status").textContent = S.ov.sessions.length ? t(total === 1 ? "list.result" : "list.results", { n: total }) : t("list.empty");
   const tree = el("ul", "tree");
   tree.setAttribute("role", "tree");
   tree.setAttribute("aria-label", t("list.projects"));

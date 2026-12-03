@@ -146,7 +146,7 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border: 1px s
 .r-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .r-dest { color: var(--muted); font-size: 12px; margin: 0 10px 0 4px; }
 .r-dest:empty { display: none; }
-.findbar { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; align-items: center; padding: 8px 32px 8px 64px; background: var(--raised); }
+.findbar { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
 .find-count { color: var(--muted); min-width: 6em; font-variant-numeric: tabular-nums; }
 
 /* The conversation sits on the main lane: a 2px teal rail at x = 28px, a node per speaker change.

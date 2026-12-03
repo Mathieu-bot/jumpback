@@ -12,7 +12,7 @@ dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serv
 > Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
 > Les remarques sont les bienvenues, voir [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md).
 
-![Jumpback : une recherche sur « token » trouve la session, la conversation se lit à droite, Reprendre y ramène](docs/images/jumpback.png)
+![Jumpback : taper « token » trouve la session, la conversation s'ouvre à droite, et le travail d'un sous-agent se déplie sur sa propre voie](docs/images/demo.gif)
 
 ## Pourquoi
 

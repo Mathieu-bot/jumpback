@@ -12,7 +12,7 @@ in your terminal, with the right account. On Linux, read-only, with no server.
 > Status: **preview**. Tested on Debian 12 with XFCE (X11); other desktops are waiting for your feedback.
 > Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-![Jumpback: a search for “token” finds the session, the conversation reads on the right, Resume takes you back in](docs/images/jumpback.png)
+![Jumpback: typing “token” finds the session, the conversation opens on the right, and a subagent's work unfolds on its own lane](docs/images/demo.gif)
 
 ## Why
 

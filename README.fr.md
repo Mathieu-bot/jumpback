@@ -81,6 +81,17 @@ Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que s
 | `Ctrl+F` | chercher dans la session affichée |
 | `Échap` | vider la recherche |
 
+## Partager une session
+
+**Exporter…**, en haut de la session, l'enregistre dans un seul fichier à envoyer à qui vous voulez :
+
+- une **page web** qui s'ouvre dans n'importe quel navigateur et ne charge rien depuis internet, ou du **Markdown**, à coller dans une issue ou un document ;
+- par défaut, **la conversation seulement** : vos messages et les réponses de Claude ;
+- avec **Inclure les détails techniques**, il contient aussi les raisonnements de Claude, les appels d'outils et leurs sorties, les sous-agents et les branches abandonnées. Ils contiennent le contenu des fichiers et des commandes que Claude a lus : vérifiez avant de partager ;
+- un aperçu montre ce que contiendra le fichier avant de choisir où l'enregistrer.
+
+Le fichier commence par le titre de la session, le dossier du projet et sa date. Rien n'est envoyé nulle part : vous décidez qui reçoit le fichier.
+
 ## Ce qui est garanti
 
 | Promesse | Vérifiée par |

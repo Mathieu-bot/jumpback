@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""List the record types and field names found in Claude Code session files, never their content.
+
+Usage: scripts/format-report [CONFIG_DIR ...]   (default: $CLAUDE_CONFIG_DIR, else ~/.claude)
+Compare the output with docs/claude-code-format.md, then share it in an issue: it holds no message text.
+Read-only: files are only opened for reading.
+"""
+import collections
+import glob
+import json
+import os
+import sys
+
+dirs = sys.argv[1:] or [os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")]
+fields = collections.defaultdict(collections.Counter)   # type -> field name -> lines holding it
+lines = collections.Counter()
+unreadable = files = 0
+for d in dirs:
+    paths = glob.glob(os.path.join(d, "projects", "*", "*.jsonl"))
+    paths += glob.glob(os.path.join(d, "projects", "*", "*", "subagents", "*.jsonl"))
+    for path in paths:
+        files += 1
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                try:
+                    record = json.loads(line)
+                except ValueError:   # a line still being written, or not JSON
+                    unreadable += line.strip() != ""
+                    continue
+                if isinstance(record, dict):
+                    kind = str(record.get("type"))
+                    lines[kind] += 1
+                    fields[kind].update(record.keys())
+
+print(f"{files} files, {sum(lines.values())} lines, {unreadable} unreadable")
+for kind, count in lines.most_common():
+    print(f"\n{kind} ({count})")
+    print("  " + ", ".join(sorted(fields[kind])))

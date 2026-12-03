@@ -7,17 +7,18 @@ casse quelque chose, c'est ici qu'on commence.
 
 Statuts :
 - **observé** : constaté sur Claude Code 2.1.326 à 2.1.334 (Linux) ;
-- **documenté** : vient de `claude --help` ou de la documentation officielle ;
+- **documenté** : vient de `claude --help` ou de la [documentation officielle](https://code.claude.com/docs/en/sessions) (vérifiée le 2026-12-03) ;
 - **supposé** : pas encore vérifié.
 
 ## Fichiers
 
 | Élément | Emplacement | Statut | Utilisé par | Si ça change |
 |---|---|---|---|---|
-| Configuration | `~/.claude` par défaut, sinon `$CLAUDE_CONFIG_DIR` | documenté | C1 | Configurations non trouvées ; ajout manuel possible |
+| Configuration | `~/.claude` par défaut, sinon `$CLAUDE_CONFIG_DIR` ([variables d'environnement](https://code.claude.com/docs/en/env-vars)) | documenté | C1 | Configurations non trouvées ; ajout manuel possible |
 | Fichier de configuration | `$CLAUDE_CONFIG_DIR/.claude.json` si la variable est posée, **sinon `~/.claude.json`** (les deux peuvent coexister et différer) | observé | R4 | Reprise sous le mauvais compte |
 | Compte d'une configuration | `oauthAccount.accountUuid` du fichier ci-dessus | observé | A4, R4 | Comptes nommés d'après leur dossier |
-| Sessions | `projects/<chemin encodé>/<sessionId>.jsonl` | observé | R6, C2 | Plus aucune session trouvée |
+| Sessions | `projects/<chemin encodé>/<sessionId>.jsonl` ; le chemin encodé est le dossier de travail où chaque caractère non alphanumérique devient `-`, tronqué à 200 caractères puis suivi d'une empreinte s'il est plus long | documenté ([sessions](https://code.claude.com/docs/en/sessions)) | R6, C2 | Plus aucune session trouvée. L'application lit le dossier dans le champ `cwd`, jamais dans ce nom |
+| Conservation | Claude Code supprime les fichiers plus anciens que `cleanupPeriodDays` : **30 jours par défaut**, minimum 1 | documenté ([dossier .claude](https://code.claude.com/docs/en/claude-directory)) | C9 | Les sessions supprimées disparaissent de la liste : l'index oublie les fichiers disparus (C9) |
 | `projects/` partagé | peut être un lien symbolique commun à plusieurs configurations | observé | R6 | — (déjà géré) |
 | Sous-agents | `projects/<…>/<sessionId>/subagents/agent-<id>.jsonl` et `agent-<id>.meta.json` (`agentType`, `description`, `toolUseId`, `spawnDepth`, `model`) | observé | C6 | Sous-agents affichés en fin de session, « non rattachés » ; rien de faux |
 | Sessions ouvertes | `<config>/sessions/<pid>.json` : `pid`, `sessionId`, `cwd`, `procStart` (= champ 22 de `/proc/<pid>/stat`), `startedAt`, `status` (`busy`…), `statusUpdatedAt` | observé (2.1.334) | R5, C5, A17 | **R5 ne protège plus.** Repli : chercher un processus `claude --resume <id>`, moins fiable |
@@ -50,10 +51,10 @@ Statuts :
 
 | Commande | Statut | Utilisé par | Si ça change |
 |---|---|---|---|
-| `claude --resume <sessionId>`, lancée dans le dossier du projet | documenté (`claude --help`) ; le besoin du bon dossier est **supposé** | R4 | Reprise en échec : la commande à copier reste affichée |
+| `claude --resume <sessionId>`, lancée dans le dossier du projet | documenté ([sessions](https://code.claude.com/docs/en/sessions)) : elle marche depuis n'importe quel dossier, l'identifiant est cherché dans le projet courant puis dans tous les autres. On la lance quand même dans le dossier du projet : Claude y travaille, le terminal y reste ensuite (A9), et les versions plus anciennes ne cherchaient que dans le projet courant | R4 | Reprise en échec : la commande à copier reste affichée |
 
 ## Ajouter une version testée
 
-1. Lancer `scripts/format-report` sur ses sessions. Il liste les `type` et les champs rencontrés, **sans aucun contenu**.
+1. Lancer `scripts/format-report` (ou `scripts/format-report <dossier de configuration>`). Il liste les `type` et les champs rencontrés, **sans aucun contenu**, et ne fait que lire.
 2. Comparer avec les tableaux ci-dessus.
 3. Ouvrir une issue avec le rapport, ou une PR qui met à jour cette page et le corpus de tests.

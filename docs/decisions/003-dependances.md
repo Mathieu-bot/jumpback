@@ -1,6 +1,6 @@
 # 003 — Trois dépendances, pas plus
 
-**Statut** : proposée
+**Statut** : acceptée, appliquée depuis la version 0.1.0
 **Date** : 2026-12-03
 
 ## Contexte
@@ -23,4 +23,6 @@ Pour les tests seulement : `pytest` et `hypothesis`.
 
 - Les trois sont en Python pur : aucune compilation à l'installation.
 - Aucune ne reçoit de HTML : `markdown-it-py` est réglé sans HTML brut (`html=False`), et nous produisons les nœuds.
+- pywebview amène trois petits modules purs : `bottle`, `proxy_tools`, `typing_extensions`. `bottle` sert à son serveur HTTP interne, que l'application ne démarre jamais (R2, vérifié avec `ss`).
+- Les versions exactes, testées par l'intégration continue et embarquées dans le paquet .deb ([décision 004](004-distribution-paquet-deb.md)), sont fixées dans [packaging/requirements.txt](../../packaging/requirements.txt).
 - Toute nouvelle dépendance passe par une décision ici.

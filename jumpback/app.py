@@ -6,17 +6,34 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+from . import APP_ID
 from .shell import instance
 from .shell.bridge import Bridge
-from .shell.store import app_dirs
+from .shell.store import app_dirs, install_desktop_entry
 
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "index.html")
+ICON = os.path.join(os.path.dirname(UI), "icon.svg")
 UI_URL = Path(UI).as_uri()   # percent-encoded: install paths may hold spaces or accents
 
 
+def install_desktop() -> int:
+    """jumpback --install-desktop: add the app to the applications menu, once after installing."""
+    data_home = os.path.dirname(app_dirs(os.environ, os.path.expanduser("~")).data)
+    with open(ICON, encoding="utf-8") as f:
+        icon = f.read()
+    # This very interpreter, absolute: the menu entry then works from a virtual environment too.
+    path = install_desktop_entry(data_home, [sys.executable, "-m", "jumpback"], icon)
+    print(f"Jumpback is now in your applications menu ({path}).")
+    return 0
+
+
 def main() -> int:
-    import webview
+    if sys.argv[1:] == ["--install-desktop"]:
+        return install_desktop()
     from gi.repository import GLib
+    GLib.set_prgname(APP_ID)   # before GTK starts: the window class, so menus and taskbars match the entry
+    GLib.set_application_name("Jumpback")
+    import webview
 
     env, home = os.environ, os.path.expanduser("~")
     runtime = app_dirs(env, home).runtime
@@ -42,7 +59,7 @@ def main() -> int:
     window.events.loaded += stay_home
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, instance.SIGNAL, show_window)
     try:
-        webview.start(gui="gtk", private_mode=True, debug=bool(env.get("JUMPBACK_DEBUG")))
+        webview.start(gui="gtk", private_mode=True, icon=ICON, debug=bool(env.get("JUMPBACK_DEBUG")))
     finally:
         instance.release(runtime)
     return 0

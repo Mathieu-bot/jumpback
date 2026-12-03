@@ -37,3 +37,15 @@ make check    # tests, property tests, static checks (core imports, forbidden HT
 ```
 
 The same suite runs on GitHub for every pull request.
+
+## Publishing a release
+
+1. In a pull request, set the new `version` in `pyproject.toml` and merge it.
+2. Tag main with that version and push the tag: `git tag v0.1.2 && git push origin v0.1.2`.
+3. The [release workflow](.github/workflows/release.yml) does the rest: it builds `jumpback.deb` ([packaging/build-deb.sh](packaging/build-deb.sh)), installs and starts it on Debian 12, Ubuntu 22.04 and Ubuntu 24.04, then publishes the release with the .deb attached.
+   - The notes start with the install section from [packaging/release-notes.md](packaging/release-notes.md), followed by the list of merged pull requests.
+   - To highlight what is new, edit the release on GitHub afterwards.
+
+The website's download button always points to the latest release, so it never needs updating. The website itself lives in [site/](site/) and is deployed by [pages.yml](.github/workflows/pages.yml) on every change to main.
+
+To try the package locally: `sh packaging/build-deb.sh`, then `sudo apt install ./dist/jumpback.deb`.

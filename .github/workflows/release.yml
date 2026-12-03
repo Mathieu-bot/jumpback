@@ -68,12 +68,17 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/download-artifact@v4
         with:
           name: deb
+      # The install section (packaging/release-notes.md) goes first, then GitHub's list of merged pull requests.
       - run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" jumpback.deb --clobber
           else
-            gh release create "$TAG" jumpback.deb --title "Jumpback ${TAG#v}" --generate-notes --latest
+            gh release create "$TAG" jumpback.deb --title "Jumpback ${TAG#v}" \
+              --notes-file packaging/release-notes.md --generate-notes --latest
           fi

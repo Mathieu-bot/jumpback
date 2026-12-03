@@ -33,3 +33,15 @@ Chaque principe ci-dessous se justifie par ce qu'il coûte de changer le code pl
 ```sh
 make check    # tests, propriétés, contrôles statiques (imports du cœur, API HTML interdites, URL externes)
 ```
+
+## Publier une version
+
+1. Dans une pull request, mettez la nouvelle `version` dans `pyproject.toml`, puis fusionnez-la.
+2. Étiquetez main avec cette version et poussez l'étiquette : `git tag v0.1.2 && git push origin v0.1.2`.
+3. Le [workflow de publication](.github/workflows/release.yml) fait le reste : il construit `jumpback.deb` ([packaging/build-deb.sh](packaging/build-deb.sh)), l'installe et le lance sur Debian 12, Ubuntu 22.04 et Ubuntu 24.04, puis publie la version avec le .deb en pièce jointe.
+   - Les notes commencent par la section d'installation de [packaging/release-notes.md](packaging/release-notes.md), suivie de la liste des pull requests fusionnées.
+   - Pour mettre en avant les nouveautés, modifiez la version sur GitHub ensuite.
+
+Le bouton de téléchargement du site pointe toujours vers la dernière version : il n'y a jamais besoin de le changer. Le site est dans [site/](site/) et est déployé par [pages.yml](.github/workflows/pages.yml) à chaque changement sur main.
+
+Pour essayer le paquet en local : `sh packaging/build-deb.sh`, puis `sudo apt install ./dist/jumpback.deb`.

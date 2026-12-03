@@ -10,7 +10,7 @@ Tapez quelques mots, lisez la conversation, appuyez sur `Entrée` : vous êtes d
 dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serveur.
 
 > Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
-> Les remarques sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+> Les remarques sont les bienvenues, voir [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md).
 
 ![Jumpback : une recherche sur « token » trouve la session, la conversation se lit à droite, Reprendre y ramène](docs/images/jumpback.png)
 
@@ -73,7 +73,7 @@ Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que s
 | Le contenu des sessions ne peut rien exécuter dans la fenêtre | fuzzing et contrôle statique |
 | La reprise lance exactement la bonne commande, avec le bon compte | tests de propriétés |
 
-Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et [docs/spec.md](docs/spec.md).
+Le détail, et ce que chaque test doit attraper : [SECURITY.fr.md](SECURITY.fr.md) et [docs/spec.md](docs/spec.md).
 
 ## Compatibilité
 
@@ -94,7 +94,7 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et 
 | Alacritty / foot | ❓ | — |
 | XTerm | ✅ | — |
 
-✅ testé · ❌ ne marche pas · ❓ pas encore testé. Testé sur votre machine ? Une PR suffit.
+✅ testé · ❌ ne marche pas · ❓ pas encore testé. Testé sur votre machine ? [Dites-le en une minute](https://github.com/Mathieu-bot/jumpback/issues/new?template=compatibility.yml), ou envoyez une PR.
 
 ## Documentation
 
@@ -104,5 +104,5 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et 
 | comprendre le code | [docs/architecture.md](docs/architecture.md), [docs/decisions/](docs/decisions/) |
 | connaître les mesures (mémoire, vitesse) | [docs/mesures.md](docs/mesures.md) |
 | réparer après une mise à jour de Claude Code | [docs/claude-code-format.md](docs/claude-code-format.md) |
-| signaler une faille | [SECURITY.md](SECURITY.md) |
-| contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| signaler une faille | [SECURITY.fr.md](SECURITY.fr.md) |
+| contribuer | [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) |

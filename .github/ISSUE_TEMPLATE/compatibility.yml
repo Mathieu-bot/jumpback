@@ -1,0 +1,51 @@
+name: Tested on my setup
+description: Tell us whether Jumpback works on your desktop and terminal, to fill in the compatibility table.
+title: "Compatibility: <desktop> / <terminal>"
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every report fills one more cell of the compatibility table in the README. A report that something does **not** work is just as useful.
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and version
+      placeholder: "Fedora 41"
+    validations:
+      required: true
+  - type: dropdown
+    id: desktop
+    attributes:
+      label: Desktop
+      options: [GNOME, KDE Plasma, XFCE, Cinnamon, MATE, sway, Hyprland, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      options: [X11, Wayland]
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      placeholder: "GNOME Terminal 3.52"
+    validations:
+      required: true
+  - type: checkboxes
+    id: results
+    attributes:
+      label: What works
+      description: Tick what you checked and saw working.
+      options:
+        - label: The window opens and lists my sessions
+        - label: Enter resumes a session in my terminal
+        - label: Enter on a session that is already open goes to its window instead of starting a second one
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that failed or looked wrong.

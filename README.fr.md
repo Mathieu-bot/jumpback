@@ -10,7 +10,7 @@ dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serv
 > Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
 > Les remarques sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<!-- GIF de démonstration ici : taper, lire, Entrée, le terminal s'ouvre sur la session -->
+![Jumpback : une recherche sur « token » trouve la session, la conversation se lit à droite, Reprendre y ramène](docs/images/jumpback.png)
 
 ## Pourquoi
 
@@ -20,6 +20,8 @@ Chercher une ancienne session dans le terminal décourage de la chercher. Cette 
 2. **Fait relire** : la conversation affichée lisiblement, avec **les sous-agents et leurs échanges** à l'endroit où ils ont été appelés. Relire ne lance rien.
 3. **Ramène dans la session** : avec le bon compte, dans le bon dossier, dans le terminal de votre choix. Si elle est déjà ouverte, l'application y va au lieu d'en lancer une seconde.
 4. **Ne touche à rien** : aucun fichier de Claude Code n'est modifié, aucun port n'est ouvert.
+
+![Un sous-agent part du fil principal sur sa propre voie puis y revient ; une branche abandonnée apparaît en pointillés](docs/images/subagents.png)
 
 Plusieurs comptes (`CLAUDE_CONFIG_DIR`) ? Ils sont tous dans le même arbre. Un seul compte ? Vous n'en entendrez pas parler.
 

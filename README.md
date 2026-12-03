@@ -1,83 +1,85 @@
-# claude-sessions (nom provisoire)
+# Jumpback
 
-**Cherchez dans votre historique Claude Code. Revenez dans n'importe quelle session en un instant.**
+**English** · [Français](README.fr.md)
 
-Tapez quelques mots, lisez la conversation, appuyez sur `Entrée` : vous êtes de retour dans la session,
-dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serveur.
+**Search your Claude Code history. Jump back into any session in an instant.**
 
-> Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
-> Les remarques sont les bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Type a few words, read the conversation, press `Enter`: you are back in the session,
+in your terminal, with the right account. On Linux, read-only, with no server.
 
-<!-- GIF de démonstration ici : taper, lire, Entrée, le terminal s'ouvre sur la session -->
+> Status: **preview**. Tested on Debian 12 with XFCE (X11); other desktops are waiting for your feedback.
+> Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) (in French).
 
-## Pourquoi
+<!-- Demo GIF here: type, read, Enter, the terminal opens on the session -->
 
-Chercher une ancienne session dans le terminal décourage de la chercher. Cette application :
+## Why
 
-1. **Retrouve** : recherche dans le texte de tout l'historique, rangé par projet, avec titre, date, branche et PR.
-2. **Fait relire** : la conversation affichée lisiblement, avec **les sous-agents et leurs échanges** à l'endroit où ils ont été appelés. Relire ne lance rien.
-3. **Ramène dans la session** : avec le bon compte, dans le bon dossier, dans le terminal de votre choix. Si elle est déjà ouverte, l'application y va au lieu d'en lancer une seconde.
-4. **Ne touche à rien** : aucun fichier de Claude Code n'est modifié, aucun port n'est ouvert.
+Hunting for an old session in the terminal puts you off looking for it at all. This app:
 
-Plusieurs comptes (`CLAUDE_CONFIG_DIR`) ? Ils sont tous dans le même arbre. Un seul compte ? Vous n'en entendrez pas parler.
+1. **Finds**: full-text search across your whole history, grouped by project, with title, date, branch and PR.
+2. **Lets you reread**: the conversation shown in a readable form, with **subagents and their exchanges** right where they were called. Rereading never launches anything.
+3. **Takes you back into the session**: with the right account, in the right folder, in the terminal of your choice. If the session is already open, the app goes to it instead of starting a second one.
+4. **Touches nothing**: no Claude Code file is ever modified, no port is opened.
 
-*Projet indépendant, ni affilié à Anthropic ni approuvé par Anthropic.*
+Several accounts (`CLAUDE_CONFIG_DIR`)? They all live in the same tree. Only one account? You will never hear about it.
 
-## Installer
+*Independent project, neither affiliated with nor endorsed by Anthropic.*
 
-Il faut Python 3.11 ou plus récent et WebKitGTK. Sur Debian ou Ubuntu :
+## Install
+
+You need Python 3.11 or newer and WebKitGTK. On Debian or Ubuntu:
 
 ```sh
 sudo apt install python3-venv python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1
-sudo apt install wmctrl          # facultatif : aller sur une session déjà ouverte, sous X11
+sudo apt install wmctrl          # optional: go to a session that is already open, on X11
 ```
 
-Puis, depuis le dossier du projet :
+Then, from the project folder:
 
 ```sh
-python3 -m venv --system-site-packages .venv   # --system-site-packages : pour voir GTK et WebKit du système
+python3 -m venv --system-site-packages .venv   # --system-site-packages: to see the system's GTK and WebKit
 .venv/bin/pip install .
-.venv/bin/jumpback --install-desktop           # une seule fois : ajoute Jumpback au menu des applications
+.venv/bin/jumpback --install-desktop           # once: adds Jumpback to the applications menu
 ```
 
-Ensuite, Jumpback se lance depuis le menu des applications, comme n'importe quelle application.
-Pour retrouver la fenêtre déjà ouverte, relancez-la : elle revient au premier plan au lieu de s'ouvrir deux fois.
-Un raccourci clavier du bureau vers Jumpback en fait donc un raccourci global.
+From then on, Jumpback starts from the applications menu, like any other application.
+To bring back a window that is already open, start it again: it comes to the front instead of opening twice.
+A desktop keyboard shortcut to Jumpback therefore works as a global shortcut.
 
-Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que sa fenêtre est fermée.
+No service runs in the background: the app does nothing while its window is closed.
 
-## Au clavier
+## Keyboard
 
-| Touche | Effet |
+| Key | Action |
 |---|---|
-| taper | chercher dans tout l'historique |
-| `↑` `↓` | choisir une session : elle s'affiche à droite |
-| `Entrée` | revenir dans la session (ou y aller si elle est déjà ouverte) |
-| `Ctrl+K` | retour à la recherche |
-| `Ctrl+F` | chercher dans la session affichée |
-| `Échap` | vider la recherche |
+| type | search the whole history |
+| `↑` `↓` | pick a session: it shows on the right |
+| `Enter` | jump back into the session (or go to it if it is already open) |
+| `Ctrl+K` | back to the search |
+| `Ctrl+F` | find in the session shown |
+| `Esc` | clear the search |
 
-## Ce qui est garanti
+## What is guaranteed
 
-| Promesse | Vérifiée par |
+| Promise | Checked by |
 |---|---|
-| Lecture seule : aucun fichier de Claude Code n'est jamais modifié | empreintes avant/après toute la suite de tests |
-| Aucun port réseau, aucune télémétrie, aucun CDN | `ss` pendant les tests, contrôle des ressources |
-| Le contenu des sessions ne peut rien exécuter dans la fenêtre | fuzzing et contrôle statique |
-| La reprise lance exactement la bonne commande, avec le bon compte | tests de propriétés |
+| Read-only: no Claude Code file is ever modified | fingerprints before and after the whole test suite |
+| No network port, no telemetry, no CDN | `ss` during the tests, resource checks |
+| Session content cannot run anything in the window | fuzzing and static checks |
+| Resuming runs exactly the right command, with the right account | property tests |
 
-Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et [docs/spec.md](docs/spec.md).
+The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs/spec.md](docs/spec.md) (in French).
 
-## Compatibilité
+## Compatibility
 
-| Bureau | X11 | Wayland | Aller sur une session ouverte |
+| Desktop | X11 | Wayland | Go to an open session |
 |---|---|---|---|
 | GNOME | ❓ | ❓ | ❓ |
 | KDE Plasma | ❓ | ❓ | ❓ |
 | XFCE | ✅ | — | ✅ (`wmctrl`) |
 | sway / Hyprland | — | ❓ | ❓ |
 
-| Terminal | Reprise | Aller sur l'onglet exact |
+| Terminal | Resume | Go to the exact tab |
 |---|---|---|
 | kitty | ✅ | ❓ (`allow_remote_control`) |
 | GNOME Terminal / Ptyxis | ❓ | — |
@@ -87,15 +89,17 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.md](SECURITY.md) et 
 | Alacritty / foot | ❓ | — |
 | XTerm | ✅ | — |
 
-✅ testé · ❌ ne marche pas · ❓ pas encore testé. Testé sur votre machine ? Une PR suffit.
+✅ tested · ❌ does not work · ❓ not tested yet. Tested on your machine? A PR is enough.
 
 ## Documentation
 
-| Pour… | Lire |
+The documents below are written in French.
+
+| To… | Read |
 |---|---|
-| comprendre ce que fait l'application et pourquoi | [docs/spec.md](docs/spec.md) |
-| comprendre le code | [docs/architecture.md](docs/architecture.md), [docs/decisions/](docs/decisions/) |
-| connaître les mesures (mémoire, vitesse) | [docs/mesures.md](docs/mesures.md) |
-| réparer après une mise à jour de Claude Code | [docs/claude-code-format.md](docs/claude-code-format.md) |
-| signaler une faille | [SECURITY.md](SECURITY.md) |
-| contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| understand what the app does and why | [docs/spec.md](docs/spec.md) |
+| understand the code | [docs/architecture.md](docs/architecture.md), [docs/decisions/](docs/decisions/) |
+| see the measurements (memory, speed) | [docs/mesures.md](docs/mesures.md) |
+| repair after a Claude Code update | [docs/claude-code-format.md](docs/claude-code-format.md) |
+| report a vulnerability | [SECURITY.md](SECURITY.md) |
+| contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |

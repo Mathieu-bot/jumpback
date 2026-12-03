@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as described in the README or the spec.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please never paste the content of a real session here: it can hold code, paths or secrets.
+        Security problems go through the private "Report a vulnerability" button in the Security tab, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Jumpback
+        2. Type ...
+        3. Press Enter
+  - type: input
+    id: version
+    attributes:
+      label: Jumpback version or commit
+      placeholder: "0.1.0, or the output of: git rev-parse --short HEAD"
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution, desktop and session type
+      placeholder: "Debian 12, XFCE, X11"
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal
+      placeholder: "kitty 0.39"
+  - type: input
+    id: claude
+    attributes:
+      label: Claude Code version
+      placeholder: "output of: claude --version"
+  - type: textarea
+    id: log
+    attributes:
+      label: Error output
+      description: Start Jumpback from a terminal with `jumpback` and paste what it prints, after removing anything private.
+      render: text

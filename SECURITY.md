@@ -1,36 +1,39 @@
-# Sécurité
+# Security
 
-## Ce que l'application promet
+**English** · [Français](SECURITY.fr.md)
 
-| Promesse | Règle | Comment c'est vérifié |
+## What the app promises
+
+| Promise | Rule | How it is checked |
 |---|---|---|
-| Aucun fichier de Claude Code n'est modifié, créé ou supprimé | [R1](docs/spec.md#r1--lecture-seule) | empreintes avant/après toute la suite de tests ; contrôle statique |
-| Aucun port réseau n'est ouvert | [R2](docs/spec.md#r2--aucun-port-réseau) | `ss` pendant un parcours complet |
-| Le contenu d'une session ne s'exécute jamais dans la fenêtre | [R3](docs/spec.md#r3--le-contenu-ne-sexécute-jamais) | fuzzing, corpus d'injections, aucune API HTML dangereuse dans l'interface |
-| Une reprise ne lance que `claude --resume <id>`, l'identifiant étant passé en argument | [R4](docs/spec.md#r4--reprise-correcte) | tests de propriétés, faux `claude` |
-| Rien ne sort de la machine sans une action explicite (export) | [C10](docs/spec.md#7-comportements) | aucune ressource externe dans l'interface ni dans les exports |
+| No Claude Code file is ever modified, created or deleted | [R1](docs/spec.md#r1--lecture-seule) | fingerprints before and after the whole test suite; static check |
+| No network port is ever opened | [R2](docs/spec.md#r2--aucun-port-réseau) | `ss` during a full run |
+| Session content never runs in the window | [R3](docs/spec.md#r3--le-contenu-ne-sexécute-jamais) | fuzzing, an injection corpus, no dangerous HTML API in the UI |
+| A resume only runs `claude --resume <id>`, with the id passed as an argument | [R4](docs/spec.md#r4--reprise-correcte) | property tests, a fake `claude` |
+| Nothing leaves the machine without an explicit action (export) | [C10](docs/spec.md#7-comportements) | no external resource in the UI or in exports |
 
-Chaque règle a une **variante boguée** dans les tests. Si le test ne l'attrape pas, il est considéré comme cassé.
+Every rule has a **buggy variant** in the tests. If the test does not catch it, the test is considered broken.
 
-## Pourquoi ces promesses
+The linked rules are written in French.
 
-L'application lit des sessions qui contiennent du code, des chemins et parfois des secrets,
-et elle lance des commandes. Des outils proches ont eu des failles graves pour cette raison,
-par exemple [MCP Inspector (CVE-2025-49596)](https://www.oligo.security/blog/critical-rce-vulnerability-in-anthropic-mcp-inspector-cve-2025-49596)
-et [Ollama (CVE-2024-28224)](https://www.nccgroup.com/research/technical-advisory-ollama-dns-rebinding-attack-cve-2024-28224/).
-C'est pourquoi l'application n'a pas de serveur ([décision 001](docs/decisions/001-application-desktop-sans-port.md)).
+## Why these promises
 
-## Ce qui est hors de portée
+The app reads sessions that contain code, paths and sometimes secrets,
+and it starts commands. Developer tools that serve their interface from a local server
+have had serious vulnerabilities for exactly this reason: a web page open in the browser could send them requests
+(DNS rebinding or cross-site requests) and run commands. That is why the app has no server ([decision 001](docs/decisions/001-application-desktop-sans-port.md)).
 
-- **Les secrets présents dans les sessions** restent lisibles par quiconque utilise la session graphique de l'utilisateur. L'application ne les masque pas : elle ne les fait pas sortir.
-- **L'export** : par défaut, il ne contient que la conversation. Avec « détails techniques », il contient le contenu des fichiers et des commandes que Claude a lus. L'utilisateur en est averti avant d'enregistrer.
-- **Un attaquant qui a déjà les droits de l'utilisateur** peut lire les sessions sans passer par l'application.
+## Out of scope
 
-## Versions supportées
+- **Secrets inside sessions** stay readable by anyone using the user's desktop session. The app does not hide them; it does not send them anywhere either.
+- **Exports**: by default an export only contains the conversation. With "technical details", it contains the content of the files and commands Claude read. The user is warned before saving.
+- **An attacker who already has the user's rights** can read the sessions without going through the app.
 
-Seule la dernière version publiée reçoit des correctifs de sécurité.
+## Supported versions
 
-## Signaler une faille
+Only the latest release receives security fixes.
 
-Ne pas ouvrir d'issue publique. Utiliser **« Report a vulnerability »** dans l'onglet Security du dépôt (signalement privé de GitHub).
-Une réponse est donnée sous 7 jours.
+## Reporting a vulnerability
+
+Do not open a public issue. Use **"Report a vulnerability"** in the repository's Security tab (GitHub private reporting).
+You will get an answer within 7 days.

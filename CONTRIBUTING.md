@@ -1,33 +1,39 @@
-# Contribuer
+# Contributing
 
-## La règle du projet : la spécification d'abord
+**English** · [Français](CONTRIBUTING.fr.md)
 
-Un comportement nouveau ou modifié entre **d'abord** dans [docs/spec.md](docs/spec.md), puis dans les tests, puis dans le code.
-Une PR qui change un comportement sans toucher la spécification sera renvoyée vers elle.
+## The project's rule: the spec comes first
 
-**On peut contribuer sans écrire de code :**
-- contester un choix (A1 à A19) dans une issue ;
-- tester l'application sur sa distribution, son bureau et son terminal, puis compléter la matrice de compatibilité du README ;
-- signaler une version de Claude Code dont le format a changé ([docs/claude-code-format.md](docs/claude-code-format.md)) ;
-- trouver une règle dont le test ne vérifie pas ce que dit la règle.
+A new or changed behavior goes **first** into [docs/spec.md](docs/spec.md) (in French), then into the tests, then into the code.
+A PR that changes a behavior without touching the spec will be sent back to it.
 
-## Ce qu'on attend du code
+**You can contribute without writing code:**
+- challenge a design choice (A1 to A19) in an issue;
+- test the app on your distribution, desktop and terminal, then fill in the compatibility table in the README;
+- report a Claude Code version whose file format changed ([docs/claude-code-format.md](docs/claude-code-format.md));
+- find a rule whose test does not check what the rule says.
 
-Un code propre, c'est un code qu'une autre personne, ou une IA, peut **comprendre, modifier et tester sans crainte**.
-Chaque principe ci-dessous se justifie par ce qu'il coûte de changer le code plus tard.
+Issues and PRs in English or French are both welcome.
 
-| Principe | Chez nous |
+## What we expect from the code
+
+Clean code is code that someone else, or an AI, can **understand, change and test without fear**.
+Each principle below is justified by what it costs to change the code later.
+
+| Principle | Here |
 |---|---|
-| **Nommer** | En anglais, des noms qui disent le sens : `sessions_seen_by(config)`, pas `get_data()`. Une fonction du cœur porte le nom de la règle qu'elle implémente quand c'est possible. |
-| **Découper** | Une fonction = une étape : lire une ligne, construire une session, construire l'arbre, préparer une reprise. |
-| **Maîtriser les effets de bord** | `core/` calcule, `shell/` agit ([décision 002](docs/decisions/002-coeur-pur-coque-fine.md)). `core/` n'importe aucun module d'effet, et un test le vérifie. |
-| **Préférer l'immuable** | `@dataclass(frozen=True)`, des tuples. L'interface affiche des valeurs, elle ne les modifie pas. |
-| **Traiter les erreurs** | Aux frontières. Le cœur renvoie `Unreadable`, `Ignored` ou `Refusal(reason)` plutôt qu'une exception. Aucune erreur avalée en silence. |
-| **Éviter la duplication** | Une seule table des terminaux, un seul lecteur de ligne, un seul endroit qui lance un processus. |
-| **Tester d'abord** | Avant de modifier ou de nettoyer du code, on le protège par des tests. Une règle critique a toujours sa variante boguée. |
+| **Naming** | In English, names that say what they mean: `sessions_seen_by(config)`, not `get_data()`. When possible, a core function is named after the rule it implements. |
+| **Splitting** | One function = one step: read a line, build a session, build the tree, prepare a resume. |
+| **Controlling side effects** | `core/` computes, `shell/` acts ([decision 002](docs/decisions/002-coeur-pur-coque-fine.md)). `core/` imports no module with side effects, and a test checks it. |
+| **Preferring immutability** | `@dataclass(frozen=True)`, tuples. The UI displays values; it does not modify them. |
+| **Handling errors** | At the boundaries. The core returns `Unreadable`, `Ignored` or `Refusal(reason)` rather than raising. No error is silently swallowed. |
+| **Avoiding duplication** | One terminal table, one line reader, one place that starts a process. |
+| **Testing first** | Before changing or cleaning up code, protect it with tests. A critical rule always has its buggy variant. |
 
-## Vérifier avant d'ouvrir une PR
+## Check before opening a PR
 
 ```sh
-make check    # tests, propriétés, contrôles statiques (imports du cœur, API HTML interdites, URL externes)
+make check    # tests, property tests, static checks (core imports, forbidden HTML APIs, external URLs)
 ```
+
+The same suite runs on GitHub for every pull request.

@@ -10,7 +10,7 @@ Type a few words, read the conversation, press `Enter`: you are back in the sess
 in your terminal, with the right account. On Linux, read-only, with no server.
 
 > Status: **preview**. Tested on Debian 12 with XFCE (X11); other desktops are waiting for your feedback.
-> Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md) (in French).
+> Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ![Jumpback: a search for “token” finds the session, the conversation reads on the right, Resume takes you back in](docs/images/jumpback.png)
 
@@ -73,7 +73,7 @@ No service runs in the background: the app does nothing while its window is clos
 | Session content cannot run anything in the window | fuzzing and static checks |
 | Resuming runs exactly the right command, with the right account | property tests |
 
-The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs/spec.md](docs/spec.md) (in French).
+The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs/spec.md](docs/spec.md) (the spec is in French).
 
 ## Compatibility
 
@@ -94,11 +94,11 @@ The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs
 | Alacritty / foot | ❓ | — |
 | XTerm | ✅ | — |
 
-✅ tested · ❌ does not work · ❓ not tested yet. Tested on your machine? A PR is enough.
+✅ tested · ❌ does not work · ❓ not tested yet. Tested on your machine? [Tell us in one minute](https://github.com/Mathieu-bot/jumpback/issues/new?template=compatibility.yml), or send a PR.
 
 ## Documentation
 
-The documents below are written in French.
+The design documents (spec, architecture, decisions, measurements, format notes) are written in French.
 
 | To… | Read |
 |---|---|

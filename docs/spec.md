@@ -9,7 +9,7 @@ Sommaire : [1. Le problème](#1-le-problème) · [2. Pour qui](#2-pour-qui) · [
 [8. Mesures de réussite](#8-mesures-de-réussite)
 
 Voir aussi : [architecture](architecture.md) · [format de Claude Code](claude-code-format.md) ·
-[sécurité](../SECURITY.md) · [décisions](decisions/)
+[sécurité](../SECURITY.fr.md) · [décisions](decisions/)
 
 ---
 

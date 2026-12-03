@@ -77,5 +77,6 @@ L'index n'est jamais une source de vérité : on peut le supprimer à tout momen
 | # | Décision | Statut |
 |---|---|---|
 | [001](decisions/001-application-desktop-sans-port.md) | Application desktop, aucun port réseau | acceptée (prototype du 2026-12-03) |
-| [002](decisions/002-coeur-pur-coque-fine.md) | Cœur pur, coque fine | proposée |
-| [003](decisions/003-dependances.md) | Trois dépendances, pas plus | proposée |
+| [002](decisions/002-coeur-pur-coque-fine.md) | Cœur pur, coque fine | acceptée |
+| [003](decisions/003-dependances.md) | Trois dépendances, pas plus | acceptée |
+| [004](decisions/004-distribution-paquet-deb.md) | Distribuer un paquet .deb | acceptée (version 0.1.1) |

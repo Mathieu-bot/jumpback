@@ -81,6 +81,17 @@ No service runs in the background: the app does nothing while its window is clos
 | `Ctrl+F` | find in the session shown |
 | `Esc` | clear the search |
 
+## Share a session
+
+**Export…** in the session's header saves it as a single file you can send to anyone:
+
+- a **web page** that opens in any browser and loads nothing from the internet, or **Markdown**, to paste into an issue or a document;
+- by default, **the conversation only**: your messages and Claude's answers;
+- with **Include technical details**, it also holds Claude's reasoning, the tool calls and their output, the subagents and the abandoned branches. These contain the content of the files and commands Claude read, so check before sharing;
+- a preview shows what the file will contain before you choose where to save it.
+
+The file starts with the session's title, its project folder and its date. Nothing is uploaded anywhere: you decide who gets the file.
+
 ## What is guaranteed
 
 | Promise | Checked by |

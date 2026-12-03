@@ -1,6 +1,6 @@
 # 002 — Cœur pur, coque fine
 
-**Statut** : proposée
+**Statut** : acceptée, appliquée depuis la version 0.1.0
 **Date** : 2026-12-01
 
 ## Contexte

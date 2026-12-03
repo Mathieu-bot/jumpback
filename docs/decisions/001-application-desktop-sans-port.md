@@ -42,7 +42,7 @@ Un serveur local est exactement ce qui a permis des failles graves dans des outi
 
 - **Nouvelle menace propre au desktop** : une page étrangère chargée dans la fenêtre aurait accès au pont. D'où R3 : aucune navigation hors des fichiers de l'app ; liens externes ouverts dans le navigateur du système.
 - **Le serveur interne de pywebview** démarre si l'interface est chargée par chemin relatif. Elle doit l'être par chemin absolu, sans serveur. R2 le vérifie.
-- **Flathub** : lancer un terminal exige de sortir du bac à sable (`flatpak-spawn --host`). D'autres applications ont cette permission (VS Code, GNOME Builder), mais la règle officielle de Flathub reste à vérifier avant de promettre ce canal.
+- **Flathub** : lancer un terminal exige de sortir du bac à sable (`flatpak-spawn --host`). La distribution a finalement été tranchée par la [décision 004](004-distribution-paquet-deb.md) : un paquet .deb.
 - **Pas d'usage à distance** : non-objectif de la v1.
 
 ## Validation

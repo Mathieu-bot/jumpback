@@ -16,9 +16,11 @@ SETTINGS_DEFAULTS: dict[str, Any] = {
     "theme": "system",         # "system", "light", "dark"
     "notifications": False,    # C16, off by default
     "extra_configs": [],       # configurations added by hand (C1)
+    "finder_width": None,      # session list width in px; None = the default layout
 }
 SETTINGS_TYPES = {"terminal": (str, type(None)), "lang": (str, type(None)), "theme": (str,), "notifications": (bool,),
-                  "extra_configs": (list,)}
+                  "extra_configs": (list,), "finder_width": (int, type(None))}
+FINDER_WIDTH = (240, 640)
 THEMES = ("system", "light", "dark")
 
 
@@ -96,6 +98,8 @@ def load_settings(path: str) -> dict:
     if out["theme"] not in THEMES:
         out["theme"] = "system"
     out["extra_configs"] = [c for c in out["extra_configs"] if isinstance(c, str)]
+    if not valid_setting("finder_width", out["finder_width"]):
+        out["finder_width"] = None
     return out
 
 
@@ -106,6 +110,8 @@ def valid_setting(key: str, value: Any) -> bool:
         return value in THEMES
     if key == "lang":
         return value in (None, "en", "fr")
+    if key == "finder_width":
+        return value is None or (type(value) is int and FINDER_WIDTH[0] <= value <= FINDER_WIDTH[1])   # bool is an int
     if key == "extra_configs":
         return all(isinstance(c, str) for c in value)
     return True

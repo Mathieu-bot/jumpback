@@ -12,6 +12,7 @@ const S = {
 
 window.addEventListener("pywebviewready", async () => {
   S.api = window.pywebview.api;
+  wireResizer();
   await loadOverview();
   if (!S.ov.sessions.length) $("list-status").textContent = t("list.indexing");
   const first = await S.api.refresh();
@@ -43,8 +44,58 @@ function applySettings() {
   $("note").placeholder = t("card.notePlaceholder");
   $("settings-btn").setAttribute("aria-label", t("action.settings"));
   $("settings-btn").title = t("action.settings");
+  $("resizer").setAttribute("aria-label", t("resize.label"));
+  $("resizer").title = t("resize.label");
+  setFinderWidth(S.settings.finder_width);
   fillFilters();
   if (!S.shown) showEmpty();
+}
+
+// The session list keeps the width the user drags it to; null goes back to the default layout.
+const FINDER_MIN = 240, FINDER_MAX = 640;
+function setFinderWidth(px) {
+  const root = document.documentElement.style;
+  const r = $("resizer");
+  if (px == null) { root.removeProperty("--finder-w"); r.removeAttribute("aria-valuenow"); return; }
+  px = Math.round(Math.min(FINDER_MAX, Math.max(FINDER_MIN, px)));
+  root.setProperty("--finder-w", px + "px");
+  r.setAttribute("aria-valuenow", String(px));
+  return px;
+}
+
+function saveFinderWidth(px) {
+  S.settings.finder_width = px;
+  S.api.set_setting("finder_width", px);
+}
+
+function wireResizer() {
+  const r = $("resizer");
+  r.setAttribute("aria-valuemin", String(FINDER_MIN));
+  r.setAttribute("aria-valuemax", String(FINDER_MAX));
+  const finder = r.parentElement;
+  let last = null;
+  r.addEventListener("pointerdown", (e) => {
+    r.setPointerCapture(e.pointerId);
+    r.classList.add("dragging");
+    const left = finder.getBoundingClientRect().left;
+    const move = (ev) => { last = setFinderWidth(ev.clientX - left); };
+    const up = () => {
+      r.removeEventListener("pointermove", move);
+      r.classList.remove("dragging");
+      if (last != null) saveFinderWidth(last);
+    };
+    r.addEventListener("pointermove", move);
+    r.addEventListener("pointerup", up, { once: true });
+    r.addEventListener("pointercancel", up, { once: true });
+    e.preventDefault();
+  });
+  r.addEventListener("dblclick", () => { setFinderWidth(null); saveFinderWidth(null); });
+  r.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    saveFinderWidth(setFinderWidth(finder.getBoundingClientRect().width + step));
+  });
 }
 
 function fillFilters() {

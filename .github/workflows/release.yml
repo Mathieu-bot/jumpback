@@ -49,9 +49,10 @@ jobs:
           name: deb
       - run: apt-get update -q && apt-get install -y -q ./jumpback.deb desktop-file-utils xvfb xauth
       - run: desktop-file-validate /usr/share/applications/jumpback.desktop
-      - name: start the app for 15 seconds
+      - name: start the app for 15 seconds, from a folder holding a stray json.py
         run: |
           mkdir -m 700 /tmp/run
+          mkdir /tmp/cwd && cd /tmp/cwd && echo 'raise SystemExit("imported json.py from the current folder")' > json.py
           set +e
           XDG_RUNTIME_DIR=/tmp/run timeout 15 xvfb-run -a jumpback
           code=$?

@@ -44,4 +44,6 @@ make check    # tests, propriétés, contrôles statiques (imports du cœur, API
 
 Le bouton de téléchargement du site pointe toujours vers la dernière version : il n'y a jamais besoin de le changer. Le site est dans [site/](site/) et est déployé par [pages.yml](.github/workflows/pages.yml) à chaque changement sur main.
 
+Les versions des dépendances Python utilisées par le CI et embarquées dans le .deb sont fixées à un seul endroit : [packaging/requirements.txt](packaging/requirements.txt).
+
 Pour essayer le paquet en local : `sh packaging/build-deb.sh`, puis `sudo apt install ./dist/jumpback.deb`.

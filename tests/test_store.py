@@ -61,3 +61,14 @@ def test_menu_entry_escapes_twice_as_the_specification_asks(tmp_path):
     # Exec quoting (\" inside quotes), then string escaping of the value (every \ doubled).
     path = store.install_desktop_entry(str(tmp_path), ['/x "y"\\z/python', "-m", "jumpback"], "<svg/>")
     assert r'Exec="/x \\"y\\"\\\\z/python" -m jumpback' in open(path).read().splitlines()
+
+
+def test_menu_entry_runs_the_installed_script_not_python_m(tmp_path, monkeypatch):
+    # "python -m" would import modules from the folder the menu starts it in.
+    from jumpback import app
+    script = tmp_path / "venv" / "bin" / "jumpback"
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
+    monkeypatch.setattr(app.sys, "argv", [str(script), "--install-desktop"])
+    app.install_desktop()
+    entry = (tmp_path / "share" / "applications" / "jumpback.desktop").read_text()
+    assert f"Exec={script}" in entry.splitlines()

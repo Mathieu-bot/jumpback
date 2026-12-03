@@ -21,8 +21,11 @@ def install_desktop() -> int:
     data_home = os.path.dirname(app_dirs(os.environ, os.path.expanduser("~")).data)
     with open(ICON, encoding="utf-8") as f:
         icon = f.read()
-    # This very interpreter, absolute: the menu entry then works from a virtual environment too.
-    path = install_desktop_entry(data_home, [sys.executable, "-m", "jumpback"], icon)
+    # The installed `jumpback` script, absolute, so it works from a virtual environment too. Not "python -m":
+    # -m also imports modules from the folder the menu starts it in (a stray json.py would replace the real one).
+    script = os.path.abspath(sys.argv[0])
+    argv = [script] if os.path.basename(script) == "jumpback" else [sys.executable, "-m", "jumpback"]
+    path = install_desktop_entry(data_home, argv, icon)
     print(f"Jumpback is now in your applications menu ({path}).")
     return 0
 

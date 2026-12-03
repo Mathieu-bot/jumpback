@@ -27,6 +27,10 @@ Hunting for an old session in the terminal puts you off looking for it at all. T
 
 Several accounts (`CLAUDE_CONFIG_DIR`)? They all live in the same tree. Only one account? You will never hear about it.
 
+### Why not just `/resume`?
+
+`/resume` is great when you remember which session you want. Jumpback is for when you don't: it searches inside the conversations themselves, across all your projects and accounts, and lets you reread a session, subagents included, before deciding to resume it.
+
 *Independent project, neither affiliated with nor endorsed by Anthropic.*
 
 ## Install

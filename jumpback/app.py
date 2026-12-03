@@ -6,17 +6,21 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
+from . import APP_ID
 from .shell import instance
 from .shell.bridge import Bridge
 from .shell.store import app_dirs
 
 UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "index.html")
+ICON = os.path.join(os.path.dirname(UI), "icon.svg")
 UI_URL = Path(UI).as_uri()   # percent-encoded: install paths may hold spaces or accents
 
 
 def main() -> int:
-    import webview
     from gi.repository import GLib
+    GLib.set_prgname(APP_ID)   # before GTK starts: the window class, so menus and taskbars match the entry
+    GLib.set_application_name("Jumpback")
+    import webview
 
     env, home = os.environ, os.path.expanduser("~")
     runtime = app_dirs(env, home).runtime
@@ -42,7 +46,7 @@ def main() -> int:
     window.events.loaded += stay_home
     GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, instance.SIGNAL, show_window)
     try:
-        webview.start(gui="gtk", private_mode=True, debug=bool(env.get("JUMPBACK_DEBUG")))
+        webview.start(gui="gtk", private_mode=True, icon=ICON, debug=bool(env.get("JUMPBACK_DEBUG")))
     finally:
         instance.release(runtime)
     return 0

@@ -72,13 +72,19 @@ select, input[type="search"], textarea {
 ::placeholder { color: var(--muted); }
 
 /* ---------- layout ---------- */
-.app { display: grid; grid-template-columns: minmax(300px, 380px) 1fr auto; height: 100vh; }
-.finder { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--ground); }
+.app { display: grid; grid-template-columns: var(--finder-w, minmax(300px, 380px)) 1fr auto; height: 100vh; }
+.finder { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); background: var(--ground); }
+/* drag handle on the finder's right edge: invisible until hovered, shows as the lane colour */
+.resizer { position: absolute; top: 0; right: -4px; bottom: 0; width: 8px; z-index: 4; cursor: col-resize; touch-action: none; }
+.resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color .15s ease-out; }
+.resizer:hover::after, .resizer.dragging::after, .resizer:focus-visible::after { background: var(--accent); }
+.resizer:focus-visible { outline: none; }
 .reader { overflow-y: auto; background: var(--surface); min-width: 0; }
 .card { width: 300px; overflow-y: auto; padding: 20px; border-left: 1px solid var(--line); background: var(--ground); }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
   .finder { border-right: 0; border-bottom: 1px solid var(--line); }
+  .resizer { display: none; }
   .card { position: fixed; inset: 0 0 0 auto; width: min(320px, 90vw); box-shadow: -8px 0 24px rgb(0 0 0 / .2); }
 }
 

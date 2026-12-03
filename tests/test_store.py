@@ -24,6 +24,14 @@ def test_settings_are_validated(tmp_path):
     assert not store.valid_setting("extra_configs", [1]) and not store.valid_setting("unknown", 1)
 
 
+def test_finder_width_is_bounded(tmp_path):
+    path = str(tmp_path / "settings.json")
+    store.save_json(path, {"finder_width": 9000})
+    assert store.load_settings(path)["finder_width"] is None
+    assert store.valid_setting("finder_width", 320) and store.valid_setting("finder_width", None)
+    assert not store.valid_setting("finder_width", 100) and not store.valid_setting("finder_width", True)
+
+
 def test_export_refused_inside_a_config(tmp_path):  # R1
     cfg = tmp_path / ".claude"
     (cfg / "projects").mkdir(parents=True)

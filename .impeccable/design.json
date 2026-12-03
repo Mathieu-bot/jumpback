@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T07:14:03.874627Z",
+  "title": "Design System: Jumpback",
+  "extensions": {
+    "colorMeta": {
+      "lane-teal": {
+        "role": "primary",
+        "displayName": "Main Lane Teal",
+        "canonical": "#0b7a6f",
+        "tonalRamp": [
+          "#06201d",
+          "#0b4f48",
+          "#0b7a6f",
+          "#3cc9b8",
+          "#c4ebe5"
+        ]
+      },
+      "lane-teal-dark": {
+        "role": "primary",
+        "displayName": "Main Lane Teal (dark)",
+        "canonical": "#3cc9b8",
+        "tonalRamp": [
+          "#06201d",
+          "#1d4a44",
+          "#3cc9b8",
+          "#8fe0d5",
+          "#c4ebe5"
+        ]
+      },
+      "finder-ground": {
+        "role": "neutral",
+        "displayName": "Finder Ground",
+        "canonical": "#e6efed",
+        "tonalRamp": [
+          "#15201f",
+          "#4b5a58",
+          "#c6d6d2",
+          "#d5e3e0",
+          "#e6efed"
+        ]
+      },
+      "reader-surface": {
+        "role": "neutral",
+        "displayName": "Reader Surface",
+        "canonical": "#fbfcfc",
+        "tonalRamp": [
+          "#15201f",
+          "#8d9a98",
+          "#d5e3e0",
+          "#ecf2f1",
+          "#fbfcfc"
+        ]
+      },
+      "lane-amber": {
+        "role": "secondary",
+        "displayName": "Amber Lane",
+        "canonical": "#a85d00",
+        "tonalRamp": [
+          "#5a3100",
+          "#a85d00",
+          "#f0a43a"
+        ]
+      },
+      "lane-magenta": {
+        "role": "secondary",
+        "displayName": "Magenta Lane",
+        "canonical": "#b0237a",
+        "tonalRamp": [
+          "#5e123f",
+          "#b0237a",
+          "#f06bb4"
+        ]
+      },
+      "lane-blue": {
+        "role": "secondary",
+        "displayName": "Blue Lane",
+        "canonical": "#2f62d9",
+        "tonalRamp": [
+          "#173170",
+          "#2f62d9",
+          "#6f9cff"
+        ]
+      },
+      "lane-green": {
+        "role": "secondary",
+        "displayName": "Green Lane",
+        "canonical": "#2a7d3a",
+        "tonalRamp": [
+          "#154020",
+          "#2a7d3a",
+          "#6fcf7c"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "Session title in reader header."
+      },
+      "search": {
+        "displayName": "Search",
+        "purpose": "Finder front-door field."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Conversation text."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI chrome and list titles."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Dates, counts, paths."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Code, branches, tool arguments."
+      }
+    },
+    "shadows": [
+      {
+        "name": "row-selected",
+        "value": "0 1px 3px rgb(0 0 0 / .08)",
+        "purpose": "Selected finder row."
+      },
+      {
+        "name": "dialog",
+        "value": "0 12px 40px rgb(0 0 0 / .28)",
+        "purpose": "Dialogs."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px rgb(0 0 0 / .25)",
+        "purpose": "Toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tone",
+        "value": ".15s ease-out",
+        "purpose": "Button tone and chevron rotation."
+      },
+      {
+        "name": "node",
+        "value": ".18s ease-out",
+        "purpose": "Session node fill and scale."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stacked",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The Resume action; the only teal-filled control.",
+      "html": "<button class=\"ds-btn-primary\">Resume</button>",
+      "css": ".ds-btn-primary{background:#0b7a6f;color:#fff;font:inherit;font-weight:700;padding:7px 16px;border:0;border-radius:4px;cursor:pointer;transition:background-color .15s ease-out}.ds-btn-primary:hover{background:color-mix(in srgb,#0b7a6f 86%,#15201f)}.ds-btn-primary:focus-visible{outline:2px solid #0b7a6f;outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Flat secondary control.",
+      "html": "<button class=\"ds-btn\">Export</button>",
+      "css": ".ds-btn{background:#d5e3e0;color:#15201f;font:inherit;padding:6px 12px;border:0;border-radius:4px;cursor:pointer;transition:background-color .15s ease-out}.ds-btn:hover{background:#c6d6d2}.ds-btn:focus-visible{outline:2px solid #0b7a6f;outline-offset:2px}.ds-btn:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Finder front door.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Search\">",
+      "css": ".ds-search{font:inherit;font-size:18px;color:#15201f;background:#fbfcfc;padding:10px 12px;border:2px solid transparent;border-radius:4px}.ds-search:focus{border-color:#0b7a6f;outline:none}.ds-search::placeholder{color:#4b5a58}"
+    },
+    {
+      "name": "Session Row",
+      "kind": "custom",
+      "description": "A node on the folder lane with title and date.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-node\"></span><span>Fix the login flow</span><span class=\"ds-when\">2 h</span></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:4px;cursor:pointer;background:#e6efed}.ds-row:hover{background:#d5e3e0}.ds-node{width:10px;height:10px;border-radius:50%;border:2px solid #0b7a6f;background:#e6efed}.ds-when{color:#4b5a58;font-size:12px;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Ref Label",
+      "kind": "chip",
+      "refersTo": "ref-label",
+      "description": "Git-style square tag; branch variant is mono teal.",
+      "html": "<span class=\"ds-ref\">feature/ui</span>",
+      "css": ".ds-ref{font-family:ui-monospace,monospace;font-size:12px;line-height:20px;padding:0 6px;border:1px solid #0b7a6f;border-radius:2px;color:#0b7a6f}"
+    },
+    {
+      "name": "Agent Fork",
+      "kind": "custom",
+      "description": "Subagent thread: own lane forking from the main rail and merging back.",
+      "html": "<div class=\"ds-agent\">Agent output</div>",
+      "css": ".ds-agent{position:relative;margin:14px 0 18px 36px;padding:2px 0 2px 24px;font-size:14px;background:linear-gradient(#a85d00,#a85d00) no-repeat 8px 0/2px 100%}.ds-agent::before,.ds-agent::after{content:\"\";position:absolute;left:-36px;width:46px;height:12px;border:0 solid #a85d00;border-right-width:2px}.ds-agent::before{top:-12px;border-top-width:2px;border-top-right-radius:10px}.ds-agent::after{bottom:-12px;border-bottom-width:2px;border-bottom-right-radius:10px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Commit Graph",
+    "overview": "A Claude Code session is drawn the way a commit graph is drawn: main thread as one teal lane, subagents forking onto amber, magenta, blue and green lanes and merging back, abandoned branches dotted, compaction as a ring node. Flat, dense, quiet, keyboard-first.",
+    "keyCharacteristics": [
+      "One teal lane carries identity, action, selection and focus.",
+      "Four fixed agent lane colours, stable per subagent id.",
+      "Flat: depth from tonal layers and hairlines, almost no shadow.",
+      "System sans everywhere; mono only for code, branches, paths and tool arguments.",
+      "Light and dark follow the system, with a manual override."
+    ],
+    "rules": [
+      {
+        "name": "The One Lane Rule",
+        "body": "Teal means the main thread and the user's action. Agent colours never mark actions, and teal never marks an agent.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lane Colour Rule",
+        "body": "Colour that means a subagent must be one of the four lane colours, chosen by id, never by role or status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Ranks Rule",
+        "body": "Emphasis is bold or a size step, never a colour change or a new family.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Dates, counts and timestamps use tabular numerals so columns hold still.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Controls Rule",
+        "body": "Buttons and fields carry no shadow at rest; hover shifts tone, active moves 1px down.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do draw anything that has structure (agents, branches, compaction) as a lane or node on the graph.",
+      "Do keep the Resume button the single teal-filled control in the reader header, with its destination stated beside it.",
+      "Do use the tokens in app.css custom properties for both themes; add new colours for both light and dark together.",
+      "Do keep text on Ground, Surface and Raised at AA contrast; Muted is the lowest allowed text tone.",
+      "Do put new nodes inside the message's own padding, not outside it."
+    ],
+    "donts": [
+      "Don't use chat bubbles, a grey sidebar or a lone blue primary button.",
+      "Don't add a fifth lane colour or reuse teal for an agent.",
+      "Don't add a second radius, gradients on controls, or shadows on resting controls.",
+      "Don't use mono for prose, or load a web font.",
+      "Don't use an external resource of any kind; the CSP forbids it."
+    ]
+  }
+}

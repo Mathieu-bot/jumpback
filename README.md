@@ -2,6 +2,8 @@
 
 **English** · [Français](README.fr.md)
 
+[![tests](https://github.com/Mathieu-bot/jumpback/actions/workflows/tests.yml/badge.svg)](https://github.com/Mathieu-bot/jumpback/actions/workflows/tests.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-0b7a6f)](LICENSE) ![platform: Linux](https://img.shields.io/badge/platform-Linux-0b7a6f)
+
 **Search your Claude Code history. Jump back into any session in an instant.**
 
 Type a few words, read the conversation, press `Enter`: you are back in the session,

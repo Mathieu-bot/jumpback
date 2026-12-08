@@ -139,11 +139,15 @@ function renderTool(block, ctx, ref) {
   return wrap;
 }
 
-function agentToggle(agentId, ctx) {
-  // Each subagent gets one of four lane colours, stable for its id.
+// Each subagent gets one of four lane colours, stable for its id.
+function laneOf(agentId) {
   let h = 0;
   for (const ch of String(agentId)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const box = el("div", "agent-box lane" + (h % 4));
+  return "lane" + (h % 4);
+}
+
+function agentToggle(agentId, ctx) {
+  const box = el("div", "agent-box " + laneOf(agentId));
   const button = el("button", "linkish", t("agent.open"));
   button.type = "button";
   button.setAttribute("aria-expanded", "false");
@@ -248,6 +252,8 @@ function renderItems(container, items, ctx, at = -1) {
   container.appendChild(sentinel);
   sentinel._more = () => add(i + PAGE);
   container._renderAll = () => { if (start) addEarlier(0); add(items.length); };
+  // reveal(j): make item j present in the DOM (the minimap and jump keys go anywhere in one step).
+  container._reveal = (j) => { if (j < start) addEarlier(Math.max(0, j - 30)); if (j >= i) add(j + 20); };
   add(Math.max(start + PAGE, at + 20));
   if (i < items.length) MORE.observe(sentinel);
 }

@@ -201,6 +201,11 @@ One 4px radius for buttons, fields, code blocks, user bodies and dialogs. Ref la
 - Compaction: a double-ring node on the rail with a muted 12px label.
 - Tool and thinking blocks are `details`: muted summary row, mono tool name in bold, 1px left rule on the body. Error names are danger; messages between agents use teal.
 
+### Session map and jumps
+- **Map:** a 40px strip on the reader's right edge, finder-ground fill, a 2px line rail. Items sit by message index: the user's messages are 14px teal bars (24px when hovered or current, clickable), subagents 7px squares in their lane colour, compactions double rings in Abandoned Grey. A 24px teal-tinted zone marks the message being read.
+- **Tip:** on hover, an ink card left of the strip with the message number, time and first 140 characters.
+- **Jumps:** a floating column bottom-right of the reader: start, previous message, `i/n` count, next message, end; 36px icon buttons on a reader-surface card with a 1px line border and the toast's soft shadow.
+
 ### Dialogs and toast
 - Dialog: reader surface, 24px padding, 4px radius, 30rem (export 44rem), backdrop rgb(10 12 15 / .45). Toast: ink fill with surface text, bottom centre.
 

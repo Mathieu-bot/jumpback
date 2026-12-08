@@ -28,6 +28,7 @@
     <div id="resizer" class="resizer" role="separator" aria-orientation="vertical" aria-controls="list" tabindex="0"></div>
   </aside>
 
+  <div class="reader-wrap">
   <main class="reader" id="reader" tabindex="-1">
     <div id="reader-empty" class="reader-empty"></div>
     <header id="reader-head" class="reader-head" hidden>
@@ -55,6 +56,15 @@
     </header>
     <div id="conversation" class="conversation"></div>
   </main>
+  <div id="jumps" class="jumps" hidden>
+    <button id="j-start" class="icon-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 4h14M7 13l5-5 5 5M12 8v12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="j-prev" class="icon-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 15 6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <span id="j-count" class="j-count"></span>
+    <button id="j-next" class="icon-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button id="j-end" class="icon-btn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M5 20h14M7 11l5 5 5-5M12 16V4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  </div>
+  <nav id="minimap" class="minimap" hidden><div id="mm-zone" class="mm-zone"></div><div id="mm-tip" class="mm-tip" hidden></div></nav>
+  </div>
 
   <aside id="card" class="card" hidden aria-labelledby="card-title">
     <h2 id="card-title" data-t="card.title"></h2>

@@ -79,7 +79,11 @@ Aucun service ne tourne en arrière-plan : l'application ne fait rien tant que s
 | `Entrée` | revenir dans la session (ou y aller si elle est déjà ouverte) |
 | `Ctrl+K` | retour à la recherche |
 | `Ctrl+F` | chercher dans la session affichée |
+| `Ctrl+Début` `Ctrl+Fin` | début ou vraie fin de la session |
+| `Alt+↑` `Alt+↓` | ton message précédent ou suivant dans la session |
 | `Échap` | vider la recherche |
+
+À la souris ou au pavé tactile, la bande au bord droit du lecteur est une carte de toute la session : survole un de tes messages pour voir son début, clique pour y aller. Les boutons dans le coin font la même chose que les raccourcis.
 
 ## Partager une session
 

@@ -54,6 +54,7 @@ Une seule version complète, la **1.0**. Rien n'est remis à « plus tard » sau
 - sous-agents et échanges entre agents au point d'appel (C6) ;
 - branches abandonnées et compactions signalées, sans rien cacher (A16) ;
 - recherche dans la session ouverte, avec résultat suivant et précédent ;
+- carte de la session sur le bord du lecteur, et sauts directs au début, à la fin ou à tes messages, à la souris comme au clavier (C19) ;
 - fiche de la session : modèles, version de Claude Code, coût s'il est enregistré, fichiers modifiés, session qui la continue (C15).
 
 ### Reprendre
@@ -123,6 +124,7 @@ Chaque exigence passe trois questions, dans l'ordre :
 | E26 | Favoris et notes | oui | non | **données** (saisies de l'utilisateur) | tests | A18, C17 |
 | E27 | Une seule fenêtre de l'application | oui | non | confort | tests | A19 |
 | E28 | Ouvrir le dossier du projet, copier la commande de reprise | oui | `xdg-open` | confort | tests | C18 |
+| E29 | Se déplacer dans une longue session sans la faire défiler | oui | non | confort | relecture sur une longue session réelle | C19 |
 
 ## 5. Choix sur les points ambigus
 
@@ -267,6 +269,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 | C16 | Les sessions ouvertes sont relues toutes les 2 s tant que la fenêtre est ouverte ; une notification part au passage de « en cours » à « attend ta réponse », si l'option est active | horloge et registre factices |
 | C17 | Favori et note se modifient depuis la session ; une note est du texte brut, affiché comme texte | écriture interrompue simulée : l'ancien fichier reste intact |
 | C18 | « Ouvrir le dossier » lance `xdg-open` sur `projet(s)` pris dans l'index, jamais sur un chemin venu de l'interface | test du pont |
+| C19 | Une bande à droite du lecteur place chaque message selon son rang : tes messages en traits cliquables (survol : début du texte et heure), sous-agents dans leur couleur, compactions en anneaux ; les messages que Claude Code écrit au nom de l'utilisateur, entourés d'une balise, n'y sont pas. Boutons et raccourcis : `Ctrl+Début` / `Ctrl+Fin` pour le début et la vraie fin, `Alt+↑` / `Alt+↓` pour ton message précédent ou suivant, quelle que soit la page déjà affichée | relecture sur une longue session réelle |
 
 ## 8. Mesures de réussite
 

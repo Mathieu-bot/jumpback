@@ -45,6 +45,11 @@ function applySettings() {
   $("settings-btn").setAttribute("aria-label", t("action.settings"));
   $("settings-btn").title = t("action.settings");
   $("resizer").setAttribute("aria-label", t("resize.label"));
+  $("minimap").setAttribute("aria-label", t("jump.map"));
+  for (const [id, key] of [["j-start", "jump.start"], ["j-prev", "jump.prev"], ["j-next", "jump.next"], ["j-end", "jump.end"]]) {
+    $(id).setAttribute("aria-label", t(key));
+    $(id).title = t(key);
+  }
   $("resizer").title = t("resize.label");
   setFinderWidth(S.settings.finder_width);
   fillFilters();
@@ -376,6 +381,7 @@ function showEmpty() {
   $("findbar").hidden = true;
   $("card").hidden = true;
   $("conversation").replaceChildren();
+  buildMinimap([]);
   const box = $("reader-empty");
   box.hidden = false;
   box.replaceChildren(el("p", "", t("reader.pick")));
@@ -412,6 +418,7 @@ async function showSession(key, targetUuid) {
   const ctx = { api: S.api, key, agent: null };
   const at = targetUuid ? data.items.findIndex((it) => it.uuid === targetUuid) : -1;
   renderItems(conv, data.items, ctx, at);
+  buildMinimap(data.items);
   const unattached = data.agents.filter((a) => !a.attached);
   if (unattached.length) {
     conv.appendChild(el("h2", "sep", t("agent.unattached")));
@@ -759,11 +766,121 @@ $("find-next").addEventListener("click", () => stepFind(1));
 $("find-prev").addEventListener("click", () => stepFind(-1));
 $("find-close").addEventListener("click", closeFind);
 
+// ---------- minimap and jumps: the whole session on one strip, the user's own messages one click away ----------
+
+const MM = { items: [], prompts: [], byUuid: new Map(), cur: -1 };
+
+// Claude Code writes some notices as user messages, wrapped in a tag (<task-notification>, <command-name>…).
+const INJECTED = /^<[a-z][a-z-]*>/;
+
+function promptText(item) {
+  const b = item.blocks.find((x) => x.type === "text");
+  return b ? b.nodes.map(textOf).join(" ").replace(/\s+/g, " ").trim() : "";
+}
+
+function buildMinimap(items) {
+  const map = $("minimap");
+  map.querySelectorAll(".mm-mark").forEach((m) => m.remove());
+  MM.items = items;
+  MM.prompts = [];
+  MM.byUuid = new Map();
+  MM.cur = -1;
+  const top = (i) => `calc(12px + ${(i / Math.max(items.length - 1, 1)).toFixed(4)} * (100% - 24px))`;
+  const mark = (cls, i) => { const m = el(cls === "mm-prompt" ? "button" : "span", "mm-mark " + cls); m.style.top = top(i); map.appendChild(m); return m; };
+  items.forEach((it, i) => {
+    if (it.type === "compaction") mark("mm-compact", i).title = t("msg.compaction");
+    if (it.type !== "message") return;
+    for (const b of it.blocks) if (b.type === "tool" && b.agent) mark("mm-agent " + laneOf(b.agent), i).title = b.summary || b.name;
+    const text = it.role === "user" && promptText(it);
+    if (!text || INJECTED.test(text)) return;
+    const k = MM.prompts.length, m = mark("mm-prompt", i);
+    m.type = "button";
+    m.tabIndex = -1;   // keyboard users have Alt+arrows; hundreds of tab stops would trap them
+    m.setAttribute("aria-label", t("jump.message", { n: k + 1 }) + " — " + text.slice(0, 80));
+    m.addEventListener("click", () => jumpTo(k));
+    m.addEventListener("pointerenter", () => showTip(k));
+    MM.prompts.push({ i, uuid: it.uuid, text, time: it.time, el: m });
+    MM.byUuid.set(it.uuid, k);
+  });
+  const some = MM.prompts.length > 0;
+  map.hidden = !some;
+  $("jumps").hidden = !some;
+  updateCurrent();
+}
+
+function showTip(k) {
+  const p = MM.prompts[k], tip = $("mm-tip");
+  tip.replaceChildren(el("div", "mm-tip-when", t("jump.message", { n: k + 1 }) + (p.time ? " · " + fmtDate(p.time) : "")), el("div", "", p.text.slice(0, 140)));
+  tip.style.top = p.el.style.top;
+  tip.hidden = false;
+}
+$("minimap").addEventListener("pointerleave", () => { $("mm-tip").hidden = true; });
+
+// Current prompt: the last of the user's messages starting above the reading line, a third down the visible area.
+function updateCurrent() {
+  const r = $("reader"), head = $("reader-head").offsetHeight;
+  const line = r.getBoundingClientRect().top + head + (r.clientHeight - head) / 3;
+  let cur = -1;
+  for (const m of $("conversation").querySelectorAll(":scope > .msg.user")) {
+    const k = MM.byUuid.get(m.dataset.uuid);
+    if (k === undefined) continue;
+    if (m.getBoundingClientRect().top > line) break;
+    cur = k;
+  }
+  if (MM.prompts.length && cur === -1 && $("conversation").querySelector(".earlier")) {
+    const first = $("conversation").querySelector(":scope > .msg.user");   // pages before the shown ones are not in the DOM
+    const k = first ? MM.byUuid.get(first.dataset.uuid) : undefined;
+    if (k) cur = k - 1;
+  }
+  if (MM.prompts[MM.cur]) MM.prompts[MM.cur].el.classList.remove("cur");
+  MM.cur = cur;
+  const n = MM.prompts.length, p = MM.prompts[cur];
+  if (p) p.el.classList.add("cur");
+  $("mm-zone").hidden = !p;
+  if (p) $("mm-zone").style.top = p.el.style.top;
+  $("j-count").textContent = t("jump.count", { i: Math.max(cur + 1, 0), n });
+  $("j-start").disabled = $("reader").scrollTop < 8 && !$("conversation").querySelector(".earlier");
+  $("j-prev").disabled = cur <= 0;
+  $("j-next").disabled = cur >= n - 1;
+}
+let currentFrame = 0;
+$("reader").addEventListener("scroll", () => { cancelAnimationFrame(currentFrame); currentFrame = requestAnimationFrame(updateCurrent); });
+
+function jumpTo(k) {
+  const p = MM.prompts[k];
+  if (!p) return;
+  const conv = $("conversation");
+  conv._reveal(p.i);
+  const m = conv.querySelector(`[data-uuid="${CSS.escape(p.uuid)}"]`);
+  if (!m) return;
+  conv.querySelectorAll(".msg.target").forEach((x) => x.classList.remove("target"));
+  m.classList.add("target");
+  $("reader").style.scrollPaddingTop = $("reader-head").offsetHeight + "px";   // land below the sticky header
+  m.scrollIntoView({ block: "start" });
+  updateCurrent();
+}
+
+function jumpEdge(end) {
+  const conv = $("conversation"), reader = $("reader");
+  if (!S.shown) return;
+  conv._reveal(end ? MM.items.length - 1 : 0);
+  reader.scrollTop = end ? reader.scrollHeight : 0;
+}
+
+$("j-start").addEventListener("click", () => jumpEdge(false));
+$("j-end").addEventListener("click", () => jumpEdge(true));
+$("j-prev").addEventListener("click", () => jumpTo(Math.max(MM.cur - 1, 0)));
+$("j-next").addEventListener("click", () => jumpTo(MM.cur + 1));
+
 // ---------- global keys, links, live state ----------
 
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === "k") { $("q").focus(); $("q").select(); e.preventDefault(); }
   else if (e.ctrlKey && e.key.toLowerCase() === "f") { openFind(); e.preventDefault(); }
+  else if (!S.shown || e.target.closest("input, textarea, select")) return;
+  else if (e.ctrlKey && (e.key === "Home" || e.key === "End")) { jumpEdge(e.key === "End"); e.preventDefault(); }
+  else if (e.altKey && e.key === "ArrowUp") { jumpTo(Math.max(MM.cur - 1, 0)); e.preventDefault(); }
+  else if (e.altKey && e.key === "ArrowDown") { jumpTo(MM.cur + 1); e.preventDefault(); }
 });
 
 // R3: the window never navigates; web links open in the system browser through the bridge.

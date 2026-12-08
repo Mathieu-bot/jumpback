@@ -79,7 +79,8 @@ select, input[type="search"], textarea {
 .resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color .15s ease-out; }
 .resizer:hover::after, .resizer.dragging::after, .resizer:focus-visible::after { background: var(--accent); }
 .resizer:focus-visible { outline: none; }
-.reader { overflow-y: auto; background: var(--surface); min-width: 0; }
+.reader-wrap { position: relative; display: flex; min-width: 0; min-height: 0; }
+.reader { flex: 1; overflow-y: auto; background: var(--surface); min-width: 0; }
 .card { width: 300px; overflow-y: auto; padding: 20px; border-left: 1px solid var(--line); background: var(--ground); }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
@@ -152,6 +153,26 @@ kbd { font-family: var(--mono); font-size: 12px; padding: 1px 6px; border: 1px s
 .r-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .r-dest { color: var(--muted); font-size: 12px; margin: 0 10px 0 4px; }
 .r-dest:empty { display: none; }
+/* Minimap: the session on one strip, placed by message index. Teal bars are the user's messages (clickable),
+   coloured squares are subagents, rings are compactions; the zone marks the message being read. */
+.minimap { position: relative; flex: 0 0 40px; background: var(--ground); border-left: 1px solid var(--line); }
+.minimap::before { content: ""; position: absolute; top: 12px; bottom: 12px; right: 12px; width: 2px; background: var(--line); }
+.mm-mark { position: absolute; }   /* top: set per mark by app.js, inside 12px end margins */
+.mm-prompt { right: 4px; width: 32px; height: 12px; translate: 0 -6px; padding: 0; background: transparent; border-radius: 0; display: flex; justify-content: flex-end; align-items: center; }
+.mm-prompt::after { content: ""; width: 14px; height: 3px; border-radius: 2px; background: var(--lane); transition: width .15s ease-out; }
+.mm-prompt:hover { background: transparent; }
+.mm-prompt:hover::after, .mm-prompt.cur::after { width: 24px; }
+.mm-agent { right: 20px; width: 7px; height: 7px; translate: 0 -3px; border-radius: 2px; background: var(--fork); }
+.mm-agent { --fork: var(--l1); } .mm-agent.lane0 { --fork: var(--l0); } .mm-agent.lane2 { --fork: var(--l2); } .mm-agent.lane3 { --fork: var(--l3); }
+.mm-compact { right: 7px; width: 12px; height: 12px; translate: 0 -6px; border-radius: 50%; border: 3px double var(--lane-off); background: var(--ground); }
+.mm-zone { position: absolute; left: 2px; right: 2px; height: 24px; translate: 0 -50%; border: 1px solid var(--accent); border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 14%, transparent); pointer-events: none; }
+.mm-tip { position: absolute; right: 48px; width: 280px; translate: 0 -50%; z-index: 3; background: var(--ink); color: var(--surface); border-radius: var(--radius); padding: 8px 12px; font-size: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / .25); pointer-events: none; }
+.mm-tip-when { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
+.jumps { position: absolute; right: 56px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / .12); }
+.jumps .icon-btn { width: 36px; height: 36px; }
+.jumps .icon-btn:disabled { background: transparent; }
+.j-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding: 2px 0; }
+
 .findbar { display: flex; gap: 6px; align-items: center; margin-top: 12px; }
 .find-count { color: var(--muted); min-width: 6em; font-variant-numeric: tabular-nums; }
 

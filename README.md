@@ -79,7 +79,11 @@ No service runs in the background: the app does nothing while its window is clos
 | `Enter` | jump back into the session (or go to it if it is already open) |
 | `Ctrl+K` | back to the search |
 | `Ctrl+F` | find in the session shown |
+| `Ctrl+Home` `Ctrl+End` | start or real end of the session |
+| `Alt+↑` `Alt+↓` | your previous or next message in the session |
 | `Esc` | clear the search |
+
+With a mouse or touchpad, the strip on the reader's right edge is a map of the whole session: hover one of your messages to see how it starts, click to jump to it. The buttons in the corner do the same as the shortcuts.
 
 ## Share a session
 

@@ -109,10 +109,30 @@ function fillFilters() {
   for (const a of S.ov.accounts) acc.appendChild(new Option(a.label, a.uuid));
   acc.value = keep;
   $("account-field").hidden = !S.ov.multi_account;   // A10: one account, no account UI
+  fillLegend();
   const per = $("f-period"), keepP = per.value || "all";
   per.replaceChildren(...["all", "day", "week", "month"].map((p) => new Option(t("period." + p), p)));
   per.value = keepP;
 }
+
+// Legend of the account colours (dots, folder bars): each name filters like the menu, a second click clears.
+function fillLegend() {
+  const box = $("legend"), acc = $("f-account");
+  box.hidden = !S.ov.multi_account;
+  box.setAttribute("aria-label", t("filter.account"));
+  box.replaceChildren(...S.ov.accounts.map((a) => {
+    const b = el("button", "legend-item");
+    b.type = "button";
+    const dot = el("span", "dot");
+    dot.style.background = accountColor(a.uuid);
+    b.append(dot, el("span", "", a.label));
+    b.title = a.label;
+    b.setAttribute("aria-pressed", String(acc.value === a.uuid));
+    b.addEventListener("click", () => { acc.value = acc.value === a.uuid ? "" : a.uuid; fillLegend(); renderList(); });
+    return b;
+  }));
+}
+$("f-account").addEventListener("change", fillLegend);
 
 // ---------- filters and list ----------
 
@@ -788,9 +808,9 @@ function buildMinimap(items) {
   const top = (i) => `calc(12px + ${(i / Math.max(items.length - 1, 1)).toFixed(4)} * (100% - 24px))`;
   const mark = (cls, i) => { const m = el(cls === "mm-prompt" ? "button" : "span", "mm-mark " + cls); m.style.top = top(i); map.appendChild(m); return m; };
   items.forEach((it, i) => {
-    if (it.type === "compaction") mark("mm-compact", i).title = t("msg.compaction");
+    if (it.type === "compaction") tipOn(mark("mm-compact", i), fmtDate(it.time), t("msg.compaction"));
     if (it.type !== "message") return;
-    for (const b of it.blocks) if (b.type === "tool" && b.agent) mark("mm-agent " + laneOf(b.agent), i).title = b.summary || b.name;
+    for (const b of it.blocks) if (b.type === "tool" && b.agent) tipOn(mark("mm-agent " + laneOf(b.agent), i), t("jump.agent") + (it.time ? " · " + fmtDate(it.time) : ""), b.summary || b.name);
     const text = it.role === "user" && promptText(it);
     if (!text || INJECTED.test(text)) return;
     const k = MM.prompts.length, m = mark("mm-prompt", i);
@@ -798,7 +818,7 @@ function buildMinimap(items) {
     m.tabIndex = -1;   // keyboard users have Alt+arrows; hundreds of tab stops would trap them
     m.setAttribute("aria-label", t("jump.message", { n: k + 1 }) + " — " + text.slice(0, 80));
     m.addEventListener("click", () => jumpTo(k));
-    m.addEventListener("pointerenter", () => showTip(k));
+    tipOn(m, t("jump.message", { n: k + 1 }) + (it.time ? " · " + fmtDate(it.time) : ""), text);
     MM.prompts.push({ i, uuid: it.uuid, text, time: it.time, el: m });
     MM.byUuid.set(it.uuid, k);
   });
@@ -808,11 +828,14 @@ function buildMinimap(items) {
   updateCurrent();
 }
 
-function showTip(k) {
-  const p = MM.prompts[k], tip = $("mm-tip");
-  tip.replaceChildren(el("div", "mm-tip-when", t("jump.message", { n: k + 1 }) + (p.time ? " · " + fmtDate(p.time) : "")), el("div", "", p.text.slice(0, 140)));
-  tip.style.top = p.el.style.top;
-  tip.hidden = false;
+// One quick tip for every mark: what it is, when, and how it starts.
+function tipOn(mark, head, text) {
+  mark.addEventListener("pointerenter", () => {
+    const tip = $("mm-tip");
+    tip.replaceChildren(el("div", "mm-tip-when", head), el("div", "", (text || "").slice(0, 140)));
+    tip.style.top = mark.style.top;
+    tip.hidden = false;
+  });
 }
 $("minimap").addEventListener("pointerleave", () => { $("mm-tip").hidden = true; });
 

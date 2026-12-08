@@ -253,7 +253,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 |---|---|---|
 | C1 | Configurations = `~/.claude`, `~/.claude-*`, `$CLAUDE_CONFIG_DIR` et ajouts manuels, s'ils contiennent `projects/` | arborescences factices |
 | C2 | Le projet d'une session est son vrai chemin. Le nom encodé du dossier (`-home-x-mon-projet`) n'est jamais décodé, car il perd l'information | chemins aléatoires contenant des `-` |
-| C3 | Un projet = un nœud, quels que soient les comptes ; pastille par compte, barre de répartition, filtre qui s'applique à tout l'arbre | propriétés + relecture |
+| C3 | Un projet = un nœud, quels que soient les comptes ; pastille par compte, barre de répartition, filtre qui s'applique à tout l'arbre ; sous les filtres, une légende donne la couleur de chaque compte, et un clic sur un nom applique ce filtre (un second clic l'enlève) | propriétés + relecture |
 | C4 | Terminaux offerts = applications `.desktop` de catégorie `TerminalEmulator`. Lancement : table des syntaxes connues, sinon `xdg-terminal-exec`, sinon commande à copier | un test par terminal de la table |
 | C5 | Aller sur une session ouverte : outil du terminal (kitty, WezTerm), sinon outil du bureau (X11 EWMH, sway, Hyprland, KDE), sinon message « ouverte dans X, dossier Y, depuis Z » | matrice publiée dans le README |
 | C6 | Sous-agents rattachés à leur appel ; sinon affichés en fin de session, marqués « non rattachés » ; jamais dans l'arbre | sessions réelles anonymisées |
@@ -269,7 +269,7 @@ Une phrase, un test. Pas de formule : une ambiguïté ici ne coûte que du confo
 | C16 | Les sessions ouvertes sont relues toutes les 2 s tant que la fenêtre est ouverte ; une notification part au passage de « en cours » à « attend ta réponse », si l'option est active | horloge et registre factices |
 | C17 | Favori et note se modifient depuis la session ; une note est du texte brut, affiché comme texte | écriture interrompue simulée : l'ancien fichier reste intact |
 | C18 | « Ouvrir le dossier » lance `xdg-open` sur `projet(s)` pris dans l'index, jamais sur un chemin venu de l'interface | test du pont |
-| C19 | Une bande à droite du lecteur place chaque message selon son rang : tes messages en traits cliquables (survol : début du texte et heure), sous-agents dans leur couleur, compactions en anneaux ; les messages que Claude Code écrit au nom de l'utilisateur, entourés d'une balise, n'y sont pas. Boutons et raccourcis : `Ctrl+Début` / `Ctrl+Fin` pour le début et la vraie fin, `Alt+↑` / `Alt+↓` pour ton message précédent ou suivant, quelle que soit la page déjà affichée | relecture sur une longue session réelle |
+| C19 | Une bande à droite du lecteur place chaque message selon son rang : tes messages en traits cliquables, sous-agents dans leur couleur, compactions en anneaux ; au survol, chaque marque dit ce qu'elle est, son heure et le début de son texte ; les messages que Claude Code écrit au nom de l'utilisateur, entourés d'une balise, n'y sont pas. Boutons et raccourcis : `Ctrl+Début` / `Ctrl+Fin` pour le début et la vraie fin, `Alt+↑` / `Alt+↓` pour ton message précédent ou suivant, quelle que soit la page déjà affichée | relecture sur une longue session réelle |
 
 ## 8. Mesures de réussite
 

@@ -174,6 +174,44 @@ function agentToggle(agentId, ctx) {
   return box;
 }
 
+// What the reading settings leave out. Subagents and messages between agents always stay: they carry the graph.
+function isShown(block, item, ctx) {
+  if (ctx.target && item.uuid === ctx.target) return true;
+  if (item.aside && !ctx.tools) return false;   // slash commands, their output, injected messages
+  if (block.type === "thinking") return ctx.thinking;
+  if (block.type === "tool") return ctx.tools || !!block.agent || block.name === "SendMessage";
+  return true;
+}
+
+// A message with nothing left to show is not drawn, and does not break a speaker's run.
+function isDrawn(item, ctx) {
+  if (item.type === "notice") return ctx.tools;
+  return item.type !== "message" || item.blocks.some((b) => isShown(b, item, ctx));
+}
+
+function shownBefore(items, i, from, ctx) {
+  for (let j = i - 1; j >= from; j--) if (isDrawn(items[j], ctx)) return items[j];
+  return null;
+}
+
+// Who is speaking, drawn as well as written: a person for the user, a spark for Claude.
+const WHO_ICONS = {
+  user: "M8 8.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-5.5 6c.4-2.9 2.6-4.4 5.5-4.4s5.1 1.5 5.5 4.4Z",
+  assistant: "M8 1.5c.6 3.8 2.7 5.9 6.5 6.5-3.8.6-5.9 2.7-6.5 6.5-.6-3.8-2.7-5.9-6.5-6.5C5.3 7.4 7.4 5.3 8 1.5Z",
+};
+
+function whoIcon(role) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "who-icon");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", WHO_ICONS[role]);
+  path.setAttribute("fill", "currentColor");
+  svg.appendChild(path);
+  return svg;
+}
+
 function renderMessage(item, ctx, index, prev) {
   const m = el("article", "msg " + item.role);
   m.dataset.uuid = item.uuid;
@@ -183,7 +221,9 @@ function renderMessage(item, ctx, index, prev) {
   if (cont) m.classList.add("cont");
   if (cont && item.time) m.title = fmtDate(item.time);
   const who = el("div", "who");
-  who.appendChild(el("span", "", t("role." + item.role)));
+  const name = el("span", "name", t("role." + item.role));
+  if (WHO_ICONS[item.role]) name.prepend(whoIcon(item.role));
+  who.appendChild(name);
   if (item.time) {
     const time = el("time", "", fmtDate(item.time));
     time.dateTime = item.time;
@@ -194,6 +234,7 @@ function renderMessage(item, ctx, index, prev) {
   const body = el("div", "body");
   item.blocks.forEach((b, i) => {
     const ref = index + "." + i;
+    if (!isShown(b, item, ctx)) return;
     if (b.type === "text") {
       body.appendChild(buildNodes(b.nodes));
     } else if (b.type === "image") {
@@ -212,6 +253,7 @@ function renderMessage(item, ctx, index, prev) {
 }
 
 function renderItem(item, ctx, index, prev) {
+  if (!isDrawn(item, ctx)) return document.createComment("");
   if (item.type === "message") return renderMessage(item, ctx, index, prev);
   if (item.type === "compaction") return el("p", "sep", "— " + t("msg.compaction") + " —");
   if (item.type === "notice") return el("pre", "notice", item.text);
@@ -234,13 +276,13 @@ function renderItems(container, items, ctx, at = -1) {
   earlier.type = "button";
   const add = (end) => {
     const f = document.createDocumentFragment();
-    for (; i < Math.min(items.length, end); i++) f.appendChild(renderItem(items[i], ctx, i, i > start ? items[i - 1] : null));
+    for (; i < Math.min(items.length, end); i++) f.appendChild(renderItem(items[i], ctx, i, shownBefore(items, i, start, ctx)));
     sentinel.before(f);
     if (i >= items.length) { MORE.unobserve(sentinel); sentinel.remove(); }
   };
   const addEarlier = (from) => {
     const f = document.createDocumentFragment();
-    for (let j = from; j < start; j++) f.appendChild(renderItem(items[j], ctx, j, j > from ? items[j - 1] : null));
+    for (let j = from; j < start; j++) f.appendChild(renderItem(items[j], ctx, j, shownBefore(items, j, from, ctx)));
     const reader = document.getElementById("reader"), height = reader.scrollHeight;
     earlier.after(f);
     reader.scrollTop += reader.scrollHeight - height;   // keep what the user was reading in place

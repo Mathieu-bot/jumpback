@@ -42,6 +42,7 @@ Statuts :
 | `continued-in` | `continuedInSessionId` | observé | C15 |
 | `last-prompt` | `leafUuid` | observé | — (le fil se calcule depuis le dernier message) |
 | `system`, sous-type `compact_boundary` | `logicalParentUuid` (le `parentUuid` est vide) | observé | A16, C13 |
+| `user`, texte qui commence par une balise | `<command-name>`, `<command-args>` ; `<local-command-stdout>`, `<local-command-caveat>`, `<bash-input>`, `<task-notification>`… ; `isMeta`; `<pasted_content>` | observé | ce que le lecteur peut masquer : une commande est propre à Claude Code quand sa sortie ou une ligne `system` la suit |
 | tous les autres (environ 20 types : `attachment`, `api-request`, `mode`…) | — | observé | ignorés et comptés (C7) |
 
 ## Ce qui n'est pas dans les fichiers

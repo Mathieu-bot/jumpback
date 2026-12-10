@@ -44,6 +44,7 @@ IDs such as R4 or C10 refer to the [spec](spec.md) (in French).
 | `continued-in` | `continuedInSessionId` | observed | C15 |
 | `last-prompt` | `leafUuid` | observed | — (the thread is computed from the last message) |
 | `system`, subtype `compact_boundary` | `logicalParentUuid` (`parentUuid` is empty) | observed | A16, C13 |
+| `user`, text starting with a tag | `<command-name>`, `<command-args>`; `<local-command-stdout>`, `<local-command-caveat>`, `<bash-input>`, `<task-notification>`…; `isMeta`; `<pasted_content>` | observed | what the reader can hide: a command is Claude Code's own when its output or a `system` line follows it |
 | all others (about 20 types: `attachment`, `api-request`, `mode`…) | — | observed | skipped and counted (C7) |
 
 ## What is not in the files

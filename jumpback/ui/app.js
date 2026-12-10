@@ -404,7 +404,7 @@ function showEmpty() {
   buildMinimap([]);
   const box = $("reader-empty");
   box.hidden = false;
-  box.replaceChildren(el("p", "", t("reader.pick")));
+  box.replaceChildren(el("h1", "", t("reader.pick")));
   const dl = el("dl");
   for (const [keys, label] of [[["↑", "↓"], "keys.choose"], [["Enter"], "keys.resume"],
                                [["Ctrl", "K"], "keys.search"], [["Ctrl", "F"], "keys.find"]]) {
@@ -435,7 +435,8 @@ async function showSession(key, targetUuid) {
   $("b-folder").disabled = !s.project;
   fillCard(data);
   const conv = $("conversation");
-  const ctx = { api: S.api, key, agent: null };
+  const ctx = { api: S.api, key, agent: null, target: targetUuid,   // a search hit is shown whole
+                tools: S.settings.show_tools, thinking: S.settings.show_thinking };
   const at = targetUuid ? data.items.findIndex((it) => it.uuid === targetUuid) : -1;
   renderItems(conv, data.items, ctx, at);
   buildMinimap(data.items);
@@ -709,6 +710,8 @@ $("settings-btn").addEventListener("click", () => {
   $("s-lang").value = S.settings.lang || "";
   $("s-theme").value = S.settings.theme;
   $("s-notify").checked = S.settings.notifications;
+  $("s-tools").checked = S.settings.show_tools;
+  $("s-thinking").checked = S.settings.show_thinking;
   $("s-configs").value = (S.settings.extra_configs || []).join("\n");
   $("settings-dialog").showModal();
 });
@@ -719,6 +722,8 @@ $("settings-form").addEventListener("submit", async () => {
   await S.api.set_setting("theme", $("s-theme").value);
   await S.api.set_setting("notifications", $("s-notify").checked);
   await S.api.set_setting("extra_configs", configs);
+  await S.api.set_setting("show_tools", $("s-tools").checked);
+  await S.api.set_setting("show_thinking", $("s-thinking").checked);
   toast(t("settings.saved"));
   await loadOverview();
   if (S.shown) showSession(S.shown);
@@ -811,7 +816,7 @@ function buildMinimap(items) {
     if (it.type === "compaction") tipOn(mark("mm-compact", i), fmtDate(it.time), t("msg.compaction"));
     if (it.type !== "message") return;
     for (const b of it.blocks) if (b.type === "tool" && b.agent) tipOn(mark("mm-agent " + laneOf(b.agent), i), t("jump.agent") + (it.time ? " · " + fmtDate(it.time) : ""), b.summary || b.name);
-    const text = it.role === "user" && promptText(it);
+    const text = it.role === "user" && !it.aside && promptText(it);
     if (!text || INJECTED.test(text)) return;
     const k = MM.prompts.length, m = mark("mm-prompt", i);
     m.type = "button";

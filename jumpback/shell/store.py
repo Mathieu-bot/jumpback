@@ -17,9 +17,12 @@ SETTINGS_DEFAULTS: dict[str, Any] = {
     "notifications": False,    # C16, off by default
     "extra_configs": [],       # configurations added by hand (C1)
     "finder_width": None,      # session list width in px; None = the default layout
+    "show_tools": True,        # the reader lists tool calls (subagents are always shown)
+    "show_thinking": True,     # the reader lists thinking blocks
 }
 SETTINGS_TYPES = {"terminal": (str, type(None)), "lang": (str, type(None)), "theme": (str,), "notifications": (bool,),
-                  "extra_configs": (list,), "finder_width": (int, type(None))}
+                  "extra_configs": (list,), "finder_width": (int, type(None)),
+                  "show_tools": (bool,), "show_thinking": (bool,)}
 FINDER_WIDTH = (240, 640)
 THEMES = ("system", "light", "dark")
 

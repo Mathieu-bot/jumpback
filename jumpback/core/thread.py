@@ -170,6 +170,8 @@ def _injected(text: str, local: bool) -> tuple[str, bool]:
     name = found.group(1)
     if name == "task-notification":
         return text, True
+    if name in ("bash-stdout", "bash-stderr"):   # written together, either one may be empty
+        return "\n".join(filter(None, (_tag("bash-stdout", text), _tag("bash-stderr", text)))), True
     inner = _tag(name, text)
     return (f"! {inner}" if name == "bash-input" else inner) or text, True
 
@@ -238,7 +240,8 @@ def build_thread(lines: Iterable[Line], agent_by_tool: Mapping[str, str] | None 
         aside = role == "meta"   # injected by Claude Code, subagent reports included
         if r.type == "user" and isinstance(blocks[0], Text):
             found = BOOKKEEPING.match(blocks[0].text)
-            if found and found.group(1) != "bash-input":   # output and notifications: not the user speaking
+            # output is not the user speaking; a notification stays a turn, Claude has yet to answer it (state.py)
+            if found and found.group(1) not in ("bash-input", "task-notification"):
                 role = "meta"
             shown, injected = _injected(blocks[0].text, uuid in local)
             blocks[0], aside = Text(shown), aside or injected

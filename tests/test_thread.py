@@ -1,6 +1,7 @@
 import json
 
 from jumpback.core.records import parse_line
+from jumpback.core.state import RUNNING, session_state
 from jumpback.core.thread import Compaction, Image, Message, Text, ToolCall, build_thread, tool_summary
 
 
@@ -107,8 +108,8 @@ def test_bookkeeping_is_set_aside_but_what_the_user_asked_is_not():
     text = {m.uuid: m.blocks[0].text for m in items}
     assert text["m"] == "/model" and text["s"] == "/ship" and text["o"] == "Set model" and text["b"] == "! ls"
     assert text["h"] == "<div> why does this not centre?"
-    # output and notifications are not the user speaking; a typed command is
-    assert {m.uuid for m in items if m.role == "user"} == {"m", "s", "p", "h", "b"}
+    # output is not the user speaking; a typed command is, and a notification still counts as a turn (state.py)
+    assert {m.uuid for m in items if m.role == "user"} == {"m", "s", "p", "n", "h", "b"}
 
 
 def test_subagent_reports_are_set_aside_and_pasted_text_loses_its_wrapper():
@@ -119,3 +120,21 @@ def test_subagent_reports_are_set_aside_and_pasted_text_loses_its_wrapper():
     ]))
     assert items[0].blocks[0].text == "look:\nfirst\nsecond\n\nclone it" and not items[0].aside
     assert items[1].aside
+
+
+def test_task_notification_keeps_the_session_running():
+    items = build_thread([
+        user("u", None, "go"), asst("a", "u", [{"type": "text", "text": "started it"}]),
+        user("n", "a", "<task-notification>done</task-notification>"),
+    ])
+    assert session_state(None, items) == RUNNING
+
+
+def test_bash_output_shows_both_streams_without_tags():
+    def shown(out, err):
+        content = f"<bash-stdout>{out}</bash-stdout><bash-stderr>{err}</bash-stderr>"
+        return msgs(build_thread([user("o", None, content)]))[0].blocks[0].text
+
+    assert shown("built", "warning") == "built\nwarning"
+    assert shown("", "not found") == "not found"
+    assert shown("", "") == ""

@@ -292,7 +292,11 @@ function renderItems(container, items, ctx, at = -1) {
   earlier.addEventListener("click", () => addEarlier(Math.max(0, start - PAGE)));
   if (start) container.appendChild(earlier);
   container.appendChild(sentinel);
-  sentinel._more = () => add(i + PAGE);
+  sentinel._more = () => {
+    add(i + PAGE);
+    // A page of hidden items leaves the sentinel in view, and the observer only reports changes: ask again.
+    if (i < items.length) { MORE.unobserve(sentinel); MORE.observe(sentinel); }
+  };
   container._renderAll = () => { if (start) addEarlier(0); add(items.length); };
   // reveal(j): make item j present in the DOM (the minimap and jump keys go anywhere in one step).
   container._reveal = (j) => { if (j < start) addEarlier(Math.max(0, j - 30)); if (j >= i) add(j + 20); };

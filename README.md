@@ -121,7 +121,7 @@ The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs
 
 | Terminal | Resume | Go to the exact tab |
 |---|---|---|
-| kitty | ✅ | ❓ (`allow_remote_control`) |
+| kitty | ✅ (Debian 12, CachyOS) | ❓ (`allow_remote_control`) |
 | GNOME Terminal / Ptyxis | ❓ | — |
 | Konsole | ❓ | — |
 | Tilix | ✅ | — |

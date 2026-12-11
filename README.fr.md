@@ -121,7 +121,7 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.fr.md](SECURITY.fr.m
 
 | Terminal | Reprise | Aller sur l'onglet exact |
 |---|---|---|
-| kitty | ✅ | ❓ (`allow_remote_control`) |
+| kitty | ✅ (Debian 12, CachyOS) | ❓ (`allow_remote_control`) |
 | GNOME Terminal / Ptyxis | ❓ | — |
 | Konsole | ❓ | — |
 | Tilix | ✅ | — |

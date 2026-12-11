@@ -1,4 +1,9 @@
-# Jumpback
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+    <img src="docs/images/logo-light.png" alt="Jumpback" width="411">
+  </picture>
+</h1>
 
 **English** · [Français](README.fr.md)
 

@@ -122,7 +122,8 @@ The details, and what each test must catch: [SECURITY.md](SECURITY.md) and [docs
 | GNOME | ❓ | ❓ | ❓ |
 | KDE Plasma | ❓ | ❓ | ❓ |
 | XFCE | ✅ | — | ✅ (`wmctrl`) |
-| sway / Hyprland | — | ❓ | ❓ |
+| Hyprland (CachyOS) | — | ✅ | ❓ |
+| sway | — | ❓ | ❓ |
 
 | Terminal | Resume | Go to the exact tab |
 |---|---|---|

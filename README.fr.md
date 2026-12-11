@@ -122,7 +122,8 @@ Le détail, et ce que chaque test doit attraper : [SECURITY.fr.md](SECURITY.fr.m
 | GNOME | ❓ | ❓ | ❓ |
 | KDE Plasma | ❓ | ❓ | ❓ |
 | XFCE | ✅ | — | ✅ (`wmctrl`) |
-| sway / Hyprland | — | ❓ | ❓ |
+| Hyprland (CachyOS) | — | ✅ | ❓ |
+| sway | — | ❓ | ❓ |
 
 | Terminal | Reprise | Aller sur l'onglet exact |
 |---|---|---|

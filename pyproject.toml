@@ -1,6 +1,6 @@
 [project]
 name = "jumpback"
-version = "0.1.4"
+version = "0.1.5"
 description = "Search your Claude Code history and jump back into any session on Linux."
 requires-python = ">=3.10"
 license = {text = "MIT"}   # table form: setuptools before 77 (Debian 12) rejects the plain string

@@ -11,6 +11,7 @@
 <div class="app">
   <aside class="finder" aria-label="Sessions">
     <div class="search">
+      <img class="mark" src="icon.svg" alt="Jumpback" width="28" height="28">
       <label class="visually-hidden" for="q" data-t="search.label"></label>
       <input id="q" type="search" autocomplete="off" spellcheck="false" aria-controls="list" aria-describedby="list-status">
       <button id="settings-btn" class="icon-btn" type="button" aria-haspopup="dialog">
@@ -115,6 +116,8 @@
       <select id="s-lang"><option value="" data-t="settings.system"></option><option value="en">English</option><option value="fr">Français</option></select></label>
     <label class="field-row"><span data-t="settings.theme"></span>
       <select id="s-theme"><option value="system" data-t="settings.system"></option><option value="light" data-t="settings.light"></option><option value="dark" data-t="settings.dark"></option></select></label>
+    <label class="check"><input type="checkbox" id="s-tools"><span data-t="settings.showTools"></span></label>
+    <label class="check"><input type="checkbox" id="s-thinking"><span data-t="settings.showThinking"></span></label>
     <label class="check"><input type="checkbox" id="s-notify"><span data-t="settings.notifications"></span></label>
     <label class="field-col"><span data-t="settings.configs"></span>
       <textarea id="s-configs" rows="3" spellcheck="false" aria-describedby="s-configs-help"></textarea></label>

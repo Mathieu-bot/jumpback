@@ -7,6 +7,7 @@ message, crossing compactions through logicalParentUuid. A message off that chai
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Iterable, Mapping
 
@@ -15,6 +16,11 @@ from .records import Ignored, Line, Record
 SUMMARY_MAX = 140
 IMAGE_TYPES = frozenset({"image/png", "image/jpeg", "image/gif", "image/webp"})  # C14: never SVG
 NOTICE_SUBTYPES = frozenset({"local_command", "informational"})
+# What Claude Code writes in the user's name: tags around a command, its output or a notification.
+PASTE_TAG = re.compile(r'</?pasted_content(?: id="[^"<>]*")?>\n?')   # the wrapper, never the pasted text
+COMMAND = re.compile(r"\s*<command-(?:name|message)>")
+BOOKKEEPING = re.compile(r"\s*<(local-command-stdout|local-command-stderr|local-command-caveat|bash-input|bash-stdout|bash-stderr|"
+                         r"task-notification|system-reminder)>")
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +62,7 @@ class Message:
     blocks: tuple[Block, ...]
     abandoned: bool
     model: str | None
+    aside: bool = False             # Claude Code's bookkeeping, not something said; the reader may hide it
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,6 +144,38 @@ def _tool_ids(data: dict) -> set[str]:
     return ids
 
 
+def _tag(name: str, text: str) -> str:
+    found = re.search(rf"<{name}>(.*?)</{name}>", text, re.S)
+    return found.group(1).strip() if found else ""
+
+
+def _local_commands(records: list[Record]) -> set[str]:
+    """Commands Claude Code ran itself (/model, /effort): their output follows them. A skill command
+    is followed by its instructions instead, and is something the user asked for."""
+    parents = set()
+    for r in records:
+        content = (r.data.get("message") or {}).get("content")
+        if r.type == "system" or (isinstance(content, str) and content.lstrip().startswith("<local-command-std")):
+            parents.add(r.data.get("parentUuid"))
+    return {p for p in parents if isinstance(p, str)}
+
+
+def _injected(text: str, local: bool) -> tuple[str, bool]:
+    """(what to display, set aside?) for a user-side text."""
+    if COMMAND.match(text):
+        return f"{_tag('command-name', text)} {_tag('command-args', text)}".strip(), local
+    found = BOOKKEEPING.match(text)
+    if not found:
+        return text, False
+    name = found.group(1)
+    if name == "task-notification":
+        return text, True
+    if name in ("bash-stdout", "bash-stderr"):   # written together, either one may be empty
+        return "\n".join(filter(None, (_tag("bash-stdout", text), _tag("bash-stderr", text)))), True
+    inner = _tag(name, text)
+    return (f"! {inner}" if name == "bash-input" else inner) or text, True
+
+
 def build_thread(lines: Iterable[Line], agent_by_tool: Mapping[str, str] | None = None) -> tuple[Item, ...]:
     lines = list(lines)
     records = [l for l in lines if isinstance(l, Record)]
@@ -161,6 +200,7 @@ def build_thread(lines: Iterable[Line], agent_by_tool: Mapping[str, str] | None 
              for b in _content_blocks((r.data.get("message") or {}).get("content")) if b.get("type") == "tool_use"}
 
     agents = agent_by_tool or {}
+    local = _local_commands(records)
     items: list[Item] = []
     for r in records:
         d = r.data
@@ -178,7 +218,7 @@ def build_thread(lines: Iterable[Line], agent_by_tool: Mapping[str, str] | None 
         for b in _content_blocks(msg.get("content")):
             kind = b.get("type")
             if kind == "text" and isinstance(b.get("text"), str) and b["text"].strip():
-                blocks.append(Text(b["text"]))
+                blocks.append(Text(PASTE_TAG.sub("", b["text"]) if r.type == "user" else b["text"]))
             elif kind == "thinking" and isinstance(b.get("thinking"), str) and b["thinking"].strip():
                 blocks.append(Thinking(b["thinking"]))
             elif kind == "image" and (img := _image(b)):
@@ -197,6 +237,14 @@ def build_thread(lines: Iterable[Line], agent_by_tool: Mapping[str, str] | None 
         uuid = d.get("uuid") if isinstance(d.get("uuid"), str) else ""
         abandoned = bool(chain) and uuid not in chain and not (_tool_ids(d) & chain_tools)
         role = "meta" if d.get("isMeta") else r.type
+        aside = role == "meta"   # injected by Claude Code, subagent reports included
+        if r.type == "user" and isinstance(blocks[0], Text):
+            found = BOOKKEEPING.match(blocks[0].text)
+            # output is not the user speaking; a notification stays a turn, Claude has yet to answer it (state.py)
+            if found and found.group(1) not in ("bash-input", "task-notification"):
+                role = "meta"
+            shown, injected = _injected(blocks[0].text, uuid in local)
+            blocks[0], aside = Text(shown), aside or injected
         model = msg.get("model") if isinstance(msg.get("model"), str) else None
-        items.append(Message(uuid, role, ts, tuple(blocks), abandoned, model))
+        items.append(Message(uuid, role, ts, tuple(blocks), abandoned, model, aside))
     return tuple(items)

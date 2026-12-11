@@ -14,7 +14,7 @@ in your terminal, with the right account. On Linux, read-only, with no server.
 > Status: **preview**. Tested on Debian 12 with XFCE (X11); other desktops are waiting for your feedback.
 > Comments are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-![Jumpback: typing “token” finds the session, the conversation opens on the right, and a subagent's work unfolds on its own lane](docs/images/demo.gif)
+![Jumpback: typing “token” finds the session, the conversation opens on the right, a subagent's work unfolds on its own lane, then commands and reasoning are switched off](docs/images/demo.gif)
 
 ## Why
 
@@ -26,6 +26,8 @@ Hunting for an old session in the terminal puts you off looking for it at all. T
 4. **Touches nothing**: no Claude Code file is ever modified, no port is opened.
 
 ![A subagent forks off the main thread onto its own lane and merges back; an abandoned branch shows as a dotted lane](docs/images/subagents.png)
+
+Only want what was said? In Settings, switch off commands, tool calls and Claude Code's own messages, and Claude's reasoning, each on its own. Subagents stay in place.
 
 Several accounts (`CLAUDE_CONFIG_DIR`)? They all live in the same tree. Only one account? You will never hear about it.
 

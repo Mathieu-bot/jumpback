@@ -14,7 +14,7 @@ dans votre terminal, avec le bon compte. Sous Linux, en lecture seule, sans serv
 > Statut : **préversion**. Testée sur Debian 12 avec XFCE (X11) ; les autres bureaux attendent vos retours.
 > Les remarques sont les bienvenues, voir [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md).
 
-![Jumpback : taper « token » trouve la session, la conversation s'ouvre à droite, et le travail d'un sous-agent se déplie sur sa propre voie](docs/images/demo.gif)
+![Jumpback : taper « token » trouve la session, la conversation s'ouvre à droite, le travail d'un sous-agent se déplie sur sa propre voie, puis les commandes et le raisonnement sont masqués](docs/images/demo.gif)
 
 ## Pourquoi
 
@@ -26,6 +26,8 @@ Chercher une ancienne session dans le terminal décourage de la chercher. Cette 
 4. **Ne touche à rien** : aucun fichier de Claude Code n'est modifié, aucun port n'est ouvert.
 
 ![Un sous-agent part du fil principal sur sa propre voie puis y revient ; une branche abandonnée apparaît en pointillés](docs/images/subagents.png)
+
+Vous ne voulez que ce qui a été dit ? Dans les réglages, masquez les commandes, les outils et les messages de Claude Code, ou le raisonnement de Claude, séparément. Les sous-agents restent à leur place.
 
 Plusieurs comptes (`CLAUDE_CONFIG_DIR`) ? Ils sont tous dans le même arbre. Un seul compte ? Vous n'en entendrez pas parler.
 

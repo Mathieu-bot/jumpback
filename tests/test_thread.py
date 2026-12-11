@@ -1,6 +1,7 @@
 import json
 
 from jumpback.core.records import parse_line
+from jumpback.core.state import RUNNING, session_state
 from jumpback.core.thread import Compaction, Image, Message, Text, ToolCall, build_thread, tool_summary
 
 
@@ -85,3 +86,55 @@ def test_chain_runs_through_ignored_lines():
         asst("a1", "x", [{"type": "text", "text": "yo"}]),
     ])
     assert not any(m.abandoned for m in msgs(items))
+
+
+def test_bookkeeping_is_set_aside_but_what_the_user_asked_is_not():
+    def command(name, args=""):
+        return f"<command-name>{name}</command-name>\n<command-message>{name[1:]}</command-message>\n<command-args>{args}</command-args>"
+
+    items = msgs(build_thread([
+        user("c", None, "<local-command-caveat>Run directly.</local-command-caveat>", isMeta=True),
+        user("m", "c", command("/model")),
+        user("o", "m", "<local-command-stdout>Set model</local-command-stdout>"),
+        user("s", "o", "<command-message>ship</command-message>\n<command-name>/ship</command-name>"),
+        user("x", "s", "Base directory for this skill", isMeta=True),
+        user("p", "x", "pull all repos"),
+        user("n", "p", "<task-notification>done</task-notification>"),
+        user("h", "n", "<div> why does this not centre?"),
+        user("b", "h", "<bash-input>ls</bash-input>"),
+    ]))
+    assert [(m.uuid, m.aside) for m in items] == [("c", True), ("m", True), ("o", True), ("s", False), ("x", True),
+                                                  ("p", False), ("n", True), ("h", False), ("b", True)]
+    text = {m.uuid: m.blocks[0].text for m in items}
+    assert text["m"] == "/model" and text["s"] == "/ship" and text["o"] == "Set model" and text["b"] == "! ls"
+    assert text["h"] == "<div> why does this not centre?"
+    # output is not the user speaking; a typed command is, and a notification still counts as a turn (state.py)
+    assert {m.uuid for m in items if m.role == "user"} == {"m", "s", "p", "n", "h", "b"}
+
+
+def test_subagent_reports_are_set_aside_and_pasted_text_loses_its_wrapper():
+    items = msgs(build_thread([
+        user("u", None, 'look:\n<pasted_content id="b15b">\nfirst\nsecond\n</pasted_content id="b15b">\n\nclone it'),
+        user("a", "u", "Another Claude session sent a message: <agent-message>done</agent-message>",
+             isMeta=True, origin={"kind": "peer"}),
+    ]))
+    assert items[0].blocks[0].text == "look:\nfirst\nsecond\n\nclone it" and not items[0].aside
+    assert items[1].aside
+
+
+def test_task_notification_keeps_the_session_running():
+    items = build_thread([
+        user("u", None, "go"), asst("a", "u", [{"type": "text", "text": "started it"}]),
+        user("n", "a", "<task-notification>done</task-notification>"),
+    ])
+    assert session_state(None, items) == RUNNING
+
+
+def test_bash_output_shows_both_streams_without_tags():
+    def shown(out, err):
+        content = f"<bash-stdout>{out}</bash-stdout><bash-stderr>{err}</bash-stderr>"
+        return msgs(build_thread([user("o", None, content)]))[0].blocks[0].text
+
+    assert shown("built", "warning") == "built\nwarning"
+    assert shown("", "not found") == "not found"
+    assert shown("", "") == ""

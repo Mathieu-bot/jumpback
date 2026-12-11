@@ -24,6 +24,16 @@ def test_settings_are_validated(tmp_path):
     assert not store.valid_setting("extra_configs", [1]) and not store.valid_setting("unknown", 1)
 
 
+def test_reading_details_are_shown_by_default_and_hidden_separately(tmp_path):
+    path = str(tmp_path / "settings.json")
+    s = store.load_settings(path)
+    assert s["show_tools"] is True and s["show_thinking"] is True
+    store.save_json(path, {"show_tools": False, "show_thinking": "no"})
+    s = store.load_settings(path)
+    assert s["show_tools"] is False and s["show_thinking"] is True
+    assert store.valid_setting("show_thinking", False) and not store.valid_setting("show_tools", 0)
+
+
 def test_finder_width_is_bounded(tmp_path):
     path = str(tmp_path / "settings.json")
     store.save_json(path, {"finder_width": 9000})

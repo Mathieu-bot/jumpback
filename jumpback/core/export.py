@@ -32,7 +32,7 @@ def _folder(project: str | None) -> str:
 
 
 def _visible(items: Iterable[Item], technical: bool) -> list[Item]:
-    return [i for i in items if technical or not (isinstance(i, Message) and (i.abandoned or i.role == "meta"))]
+    return [i for i in items if technical or not (isinstance(i, Message) and (i.abandoned or i.role == "meta" or i.aside))]
 
 
 # ---------- Markdown ----------

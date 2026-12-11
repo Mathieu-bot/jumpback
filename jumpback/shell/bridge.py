@@ -199,7 +199,7 @@ class Bridge:
         for n, item in enumerate(items):
             if isinstance(item, Message):
                 out.append({"type": "message", "uuid": item.uuid, "role": item.role, "time": item.timestamp,
-                            "abandoned": item.abandoned, "model": item.model,
+                            "abandoned": item.abandoned, "model": item.model, "aside": item.aside,
                             "blocks": [self._block_json(b, f"{n}.{i}") for i, b in enumerate(item.blocks)]})
             elif isinstance(item, Compaction):
                 out.append({"type": "compaction", "time": item.timestamp})

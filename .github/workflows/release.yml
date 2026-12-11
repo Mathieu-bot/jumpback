@@ -77,9 +77,10 @@ jobs:
           name: deb
       # The install section (packaging/release-notes.md) goes first, then GitHub's list of merged pull requests.
       - run: |
+          cp jumpback.deb jumpback_all.deb   # same package; the website links this name
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" jumpback.deb --clobber
+            gh release upload "$TAG" jumpback.deb jumpback_all.deb --clobber
           else
-            gh release create "$TAG" jumpback.deb --title "Jumpback ${TAG#v}" \
+            gh release create "$TAG" jumpback.deb jumpback_all.deb --title "Jumpback ${TAG#v}" \
               --notes-file packaging/release-notes.md --generate-notes --latest
           fi
